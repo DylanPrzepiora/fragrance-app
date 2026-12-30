@@ -1,6 +1,6 @@
 # Fragrances
 
-An iPhone-friendly web app that learns which fragrances you like, then tells you what else is worth smelling. No accounts, no sponsored reviews, and no AI service to pay for.
+An iPhone-friendly web app that learns which fragrances you like, then tells you what else is worth smelling. No accounts and no sponsored reviews.
 
 **[Open the app](https://dylanprzepiora.github.io/fragrance-app/)**
 
