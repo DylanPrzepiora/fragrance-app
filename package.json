@@ -1,6 +1,7 @@
 {
   "name": "fragrance-app",
   "private": true,
+  "license": "MIT",
   "description": "Rate fragrances you know and get matches for your taste",
   "type": "module",
   "scripts": {
