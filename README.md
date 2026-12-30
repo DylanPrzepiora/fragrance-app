@@ -13,7 +13,7 @@ _Screenshots use sample ratings._
 ## What it does
 
 - **Matches your taste.** Rate three or more fragrances from "Hated it" to "Loved it" and it scores the rest, with the reasons.
-- **Shows full notes** for about 6,400 fragrances, split into top, middle and base where the source lists them that way.
+- **Shows full notes** for about 6,500 fragrances, split into top, middle and base where the source lists them that way.
 - **Keeps your shelf,** with what you own apart from what you have only smelled.
 - **Times how long a scent lasts** on your own skin.
 - **Takes missing fragrances.** Paste the notes from any shop page and it sorts them into top, middle and base.
@@ -69,11 +69,13 @@ npm test    # checks the data and the matching model (needs Node 22 or later)
 
 `tools/add_from_shops.js` reads the public catalogues of the brands in [`tools/shops.json`](tools/shops.json). It skips candles, sets and samples, leaves out shops whose robots.txt says no, and keeps only facts such as the name and notes.
 
+It also leaves out renamed copies of fragrances already in the list, extra words about the bottle, and mixed boxes. The run summary names everything it left out this way.
+
 It runs every Monday and puts anything new on a branch to review. To run it now, open Actions, choose Find new fragrances, then Run workflow. To cover another brand, add its shop to `tools/shops.json`.
 
 ## Credits
 
-- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. About 400 entries 10ML lacks were added from brands, shops and reviews.
+- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. About 470 entries 10ML lacks were added from brands, shops and reviews.
 - The six bottle designs are original 3D renders. They don't show the real bottles.
 - Fragrance and brand names belong to their owners. This project isn't connected to any of them.
 

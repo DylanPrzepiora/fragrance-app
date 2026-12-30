@@ -31,6 +31,10 @@ const STRENGTHS = [
   [/\bparfum\b/i, 'Parfum'],
 ];
 
+/* Words about the bottle, not the scent. "Bottle" or "spray" alone can be part of a name, such as "Sea Spray". */
+export const PACKAGING =
+  /\b(deluxe|full[- ]?size|large|small|big|standard|regular|classic|refillable|glass|new|original) (bottle|flacon|spray|atomi[sz]er)s?\b|\b(deluxe|full|large|regular|standard)[- ]?size\b|(?<=\b(parfum|toilette|cologne|perfume|ed[ptc]) )(natural )?spray\b/gi;
+
 const plain = (html) =>
   html
     .replace(/<!--.*?-->|<(style|script)[\s\S]*?<\/\1>/g, ' ')
@@ -58,7 +62,7 @@ function cleanName(title, brand) {
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
     .replace(/\s+(\||with )\s*.*$/i, ' ') // "Mango Hour | Viral Vanilla", "002 with neroli and jasmine"
     .replace(/[\s-]+EN\s*$/, ' ')
-    .replace(/\b(deluxe|full[- ]size) bottle\b/i, ' ')
+    .replace(PACKAGING, ' ')
     .replace(/extrait( de parfum)?|eau de (parfum|toilette|cologne)|\bed[ptc]\b/gi, ' ')
     .replace(/\b\d+(\.\d+)?\s?(ml|oz|fl\.? ?oz)\b\.?/gi, ' ')
     .replace(new RegExp(`^\\s*${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( perfumes?)?\\b`, 'i'), ' ')
@@ -73,7 +77,7 @@ function cleanName(title, brand) {
 
 /* Words that describe a scent rather than name something you can smell in it */
 const VAGUE = new Set(
-  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,date'.split(
+  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,oriental,animalic,powder,florals,sweet notes,floral notes,woody notes,fresh notes,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,date'.split(
     ',',
   ),
 );
@@ -104,6 +108,70 @@ export function merge(rows) {
       full = count(named) >= 4 ? named : [...g].sort((a, b) => count(b) - count(a))[0];
     return [...named.slice(0, 9), ...full.slice(9, 12), ...named.slice(12)];
   });
+}
+
+const rename = (row, name) => {
+  const out = [...row];
+  out[1] = name;
+  out[0] = out[14] = slug(`${row[2]} ${name}`);
+  return out;
+};
+
+/* When most of a shop's names end in the same words, those words are packaging, not part of the name.
+   "Tiger Gift Flask", "Panda Gift Flask" and "Bat Gift Flask" become "Tiger", "Panda" and "Bat". */
+export function dropSharedEnding(rows) {
+  for (const size of [3, 2, 1]) {
+    const ends = new Map();
+    for (const r of rows) {
+      const words = r[1].split(' ');
+      if (words.length <= size) continue;
+      const end = words.slice(-size).join(' ').toLowerCase();
+      ends.set(end, (ends.get(end) || 0) + 1);
+    }
+    const [end, n] = [...ends].sort((a, b) => b[1] - a[1])[0] || [];
+    if (n >= 5 && n > rows.length / 2)
+      return dropSharedEnding(
+        rows.map((r) =>
+          r[1].toLowerCase().endsWith(' ' + end) ? rename(r, r[1].slice(0, -end.length - 1).trim()) : r,
+        ),
+      );
+  }
+  return rows;
+}
+
+const words = (brand, name) => new Set(sameAs(brand, name).split('-').filter(Boolean));
+const notesOf = (row) => new Set([...row[9], ...row[10], ...row[11]]);
+
+/* A listed fragrance that this one is probably a copy of: one name contains the other and most notes match.
+   A real variation, such as "Koala Joey Edition" next to "Koala", has notes of its own and is kept. */
+export function lookalike(row, listed) {
+  const w = words(row[2], row[1]),
+    n = notesOf(row);
+  return listed.find((other) => {
+    if (slug(other[2]) !== slug(row[2])) return false;
+    const w2 = words(other[2], other[1]),
+      n2 = notesOf(other),
+      [small, big] = w.size <= w2.size ? [w, w2] : [w2, w];
+    if (small.size <= words(row[2], '').size || ![...small].every((x) => big.has(x))) return false;
+    const shared = [...n].filter((x) => n2.has(x)).length;
+    return shared >= 3 && shared / Math.min(n.size, n2.size) >= 0.7;
+  });
+}
+
+/* A box of several scents names them in its description */
+export function isMixedBox(product, products) {
+  const text = plain(product.body_html || '');
+  const own = (product.title || '').toLowerCase();
+  const named = new Set(
+    products
+      .map((p) => (p.title || '').replace(/\s+(eau de|extrait|\d+\s?ml|[-–|(]).*$/i, '').trim())
+      .filter((t) => t.length >= 5 && !own.includes(t.toLowerCase()) && !t.toLowerCase().includes(own)),
+  );
+  let hits = 0;
+  // Names keep their capitals, so "Wild Rose" the perfume is not mistaken for wild rose the note
+  for (const t of named)
+    if (new RegExp(`(^|[^\\p{L}])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text)) hits++;
+  return hits >= 3;
 }
 
 /* One shop product to one row of perfumes.json, or a reason it was skipped */
@@ -203,15 +271,25 @@ async function main() {
     try {
       const before = added.length,
         why = {},
-        found = [];
-      for (const p of await catalogue(shop)) {
+        found = [],
+        mixed = [],
+        copies = [];
+      const products = await catalogue(shop),
+        perfumes = products.filter((p) => toRow(p, shop, DF).row);
+      for (const p of products) {
         const { row, skip } = toRow(p, shop, DF);
-        if (row) found.push(row);
+        if (row && isMixedBox(p, perfumes)) mixed.push(row[1]);
+        else if (row) found.push(row);
         else why[skip] = (why[skip] || 0) + 1;
       }
-      for (const row of merge(found)) {
+      for (const row of merge(dropSharedEnding(found))) {
         if (have.has(keyOf(row[2], row[1])) || ids.has(row[0])) {
           why['already in the list'] = (why['already in the list'] || 0) + 1;
+          continue;
+        }
+        const twin = lookalike(row, [...rows, ...added]);
+        if (twin) {
+          copies.push(`${row[1]} (looks like ${twin[1]})`);
           continue;
         }
         have.add(keyOf(row[2], row[1]));
@@ -220,6 +298,8 @@ async function main() {
       }
       console.log(`\n${shop.brand}: ${added.length - before} new`);
       for (const [reason, n] of Object.entries(why)) console.log(`  skipped ${n}: ${reason}`);
+      if (mixed.length) console.log(`  left out, seems to be a mixed box: ${mixed.join(', ')}`);
+      if (copies.length) console.log(`  left out, probably already in the list: ${copies.join(', ')}`);
       for (const r of added.slice(before))
         console.log(
           `  + ${r[1]} (${r[4]}): ${[r[9], r[10], r[11]]

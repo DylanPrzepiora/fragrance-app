@@ -22,6 +22,7 @@ jobs:
         run: |
           if git diff --quiet; then
             echo 'Nothing new this time.' >> "$GITHUB_STEP_SUMMARY"
+            git push origin --delete new-fragrances 2>/dev/null || true # clear an old batch
             exit 0
           fi
           git config user.name 'github-actions[bot]'

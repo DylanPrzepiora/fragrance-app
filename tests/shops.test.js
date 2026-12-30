@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ALL, DF, fill } from '../js/scents.js';
-import { merge, toRow } from '../tools/add_from_shops.js';
+import { dropSharedEnding, isMixedBox, lookalike, merge, toRow } from '../tools/add_from_shops.js';
 
 const rows = JSON.parse(readFileSync(new URL('../data/perfumes.json', import.meta.url)));
 for (const f of rows.map(fill)) for (const n of new Set(ALL(f))) DF.set(n, (DF.get(n) || 0) + 1);
@@ -99,4 +99,61 @@ test('names are cleaned up', () => {
   assert.equal(name('Praise the Perfume'), 'Praise the Perfume');
   assert.equal(name('Test House Glow 10ML'), 'Glow');
   assert.equal(name('Test House Tiger Deluxe Bottle'), 'Tiger');
+  assert.equal(name('Tiger Eau de Parfum Spray'), 'Tiger');
+  assert.equal(name('Sea Spray'), 'Sea Spray');
+  assert.equal(name('Message in a Bottle'), 'Message in a Bottle');
+});
+
+const row = (name, notes) => [
+  'test-house-' + name.toLowerCase().replace(/ /g, '-'),
+  name,
+  'Test House',
+  0,
+  'EDP',
+  'u',
+  'niche',
+  0,
+  [],
+  notes,
+  [],
+  [],
+  0,
+  0,
+  'x',
+  'shop',
+];
+
+test('an ending most names share is removed, whatever it says', () => {
+  const names = ['Tiger', 'Panda', 'Bat', 'Camel', 'Olm'];
+  const out = dropSharedEnding([
+    ...names.map((n) => row(n + ' Gift Flask', ['musk', 'cedar', 'rose'])),
+    row('Koala Joey Edition', ['musk', 'mint', 'rose']),
+  ]);
+  assert.deepEqual(
+    out.map((r) => r[1]),
+    [...names, 'Koala Joey Edition'],
+  );
+  assert.equal(out[0][0], 'test-house-tiger');
+  const two = [row('Wild Rose', ['a']), row('White Rose', ['b'])];
+  assert.deepEqual(dropSharedEnding(two), two);
+});
+
+test('a renamed copy is caught, a real variation is not', () => {
+  const listed = [row('Koala', ['eucalyptus', 'mimosa', 'pine', 'honey'])];
+  assert.equal(
+    lookalike(row('Koala Collector Jar', ['eucalyptus', 'mimosa', 'pine']), listed)?.[1],
+    'Koala',
+  );
+  assert.equal(lookalike(row('Koala Joey', ['milk', 'vanilla', 'fig', 'honey']), listed), undefined);
+  assert.equal(lookalike(row('Panda', ['eucalyptus', 'mimosa', 'pine']), listed), undefined);
+});
+
+test('a box that lists several scents is left out', () => {
+  const range = ['Wild Vanilla', 'Neon Rose', 'Ylang Espresso', 'Black Lotus'].map((t) =>
+    product(t + ' Eau de Parfum', '<p>Top: lemon, lime. Base: musk, neon rose.</p>'),
+  );
+  assert.ok(
+    isMixedBox(product('Pick Of The Bunch', '<p>Try Wild Vanilla, Neon Rose and Black Lotus.</p>'), range),
+  );
+  assert.ok(!isMixedBox(range[0], range));
 });
