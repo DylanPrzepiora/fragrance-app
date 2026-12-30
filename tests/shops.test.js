@@ -98,6 +98,10 @@ test('names are cleaned up', () => {
   assert.equal(name('Sea Spray'), 'Sea Spray');
   assert.equal(name('Sillage - Perfume for Men'), 'Sillage');
   assert.equal(name('Aura for Men'), 'Aura for Men');
+  assert.equal(name('Go Mango - For Men & Women Eau de Parfum'), 'Go Mango');
+  assert.equal(name("Genesis' Extrait"), 'Genesis');
+  assert.equal(name('Dear Mx.'), 'Dear Mx.');
+  assert.equal(name('Velocity — Inspired by Another Perfume'), 'Velocity');
   assert.equal(name('Oud Marquis FougÃ¨re Oud'), 'Oud Marquis Fougère Oud');
   assert.equal(name('Chelsea Nights Limited Edition'), 'Chelsea Nights');
   assert.equal(name('Dead Dinosaur - Gasoline Fragrance'), 'Dead Dinosaur');

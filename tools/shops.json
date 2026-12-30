@@ -377,7 +377,7 @@
   {
     "brand": "Ghawali",
     "url": "https://ghawali.com",
-    "type": "indie"
+    "type": "middle-eastern"
   },
   {
     "brand": "Giardini di Toscana",
@@ -481,7 +481,7 @@
   {
     "brand": "Khalis",
     "url": "https://khalisperfumes.com",
-    "type": "indie"
+    "type": "middle-eastern"
   },
   {
     "brand": "Kismet Olfactive",
@@ -592,7 +592,8 @@
   {
     "brand": "Meleg Perfumes",
     "url": "https://melegperfumes.com",
-    "type": "indie"
+    "type": "indie",
+    "cutDash": true
   },
   {
     "brand": "Memo Paris",
@@ -668,7 +669,8 @@
     "brand": "Olfactive Studio",
     "url": "https://olfactivestudio.com",
     "type": "niche",
-    "strength": ""
+    "strength": "",
+    "keepEnding": true
   },
   {
     "brand": "Ormaie",
@@ -813,13 +815,15 @@
     "brand": "Sucreabeille",
     "url": "https://sucreabeille.com",
     "type": "indie",
-    "vendor": "^sucreabeille"
+    "vendor": "^sucreabeille",
+    "skipIf": "collection box|sampler"
   },
   {
     "brand": "Swiss Arabian",
     "url": "https://swissarabian.com",
     "type": "middle-eastern",
-    "strength": ""
+    "strength": "",
+    "skipIf": " \\+ "
   },
   {
     "brand": "Sylvaine Delacourte",

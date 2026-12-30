@@ -13,7 +13,8 @@
    To cover another brand, add its own shop to tools/shops.json. If the shop does not say
    how strong its perfumes are, give it a "strength" there, such as "EDP",
    or "" to leave it blank. "skip" lists names that look like a perfume but are not, such as a mixed box.
-   "cutDash": true drops everything after a dash, and "vendor" keeps one brand from a shop that sells several. */
+   "cutDash": true drops everything after a dash, and "vendor" keeps one brand from a shop that sells several.
+   "skipIf" leaves out titles that match, and "keepEnding" keeps a word most names end in, such as "Shot". */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ALL, DF, fill, fold, fromEntry, readNotes, types } from '../js/scents.js';
@@ -24,7 +25,7 @@ const AGENT = 'fragrance-app (+https://github.com/DylanPrzepiora/fragrance-app)'
 const PAUSE = 1500; // between requests to the same shop
 
 const NOT_PERFUME =
-  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|\b(body|bath|shower|hand|hands|hair|face|facial|deo|mug|pillow|linen|home|room|car|spf|oil|kids|layering|duet|tester|miniature|trial|pocket|quickdraw|paintbrush|recharge|mylk|ornament|votive|atmosphere|interior|ambiance|experience|jewel\w*)\b|shav(e|ing)|laundry|beard|moistur|sunscreen|exfoliat|air fr|rollerball|formula \d|pack size|\bpack of|\d ?pk\b|\d pack|format voyage|\bto go\b|on the go|take it or leave it|sniff|scented|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
+  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|\b(body|bath|shower|hand|hands|hair|face|facial|deo|mug|pillow|linen|home|room|car|spf|oil|kids|layering|duet|tester|miniature|trial|pocket|quickdraw|paintbrush|recharge|mylk|ornament|votive|atmosphere|interior|ambiance|experience|portable|muattar|advent|jewel\w*)\b|^b[au]kh?oor\b|cream scent|perfume sprays|shav(e|ing)|laundry|beard|moistur|sunscreen|exfoliat|air fr|rollerball|formula \d|pack size|\bpack of|\d ?pk\b|\d pack|format voyage|\bto go\b|on the go|take it or leave it|sniff|scented|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
 const STRENGTHS = [
   [/extrait/i, 'Extrait'],
   [/eau de parfum|\bedp\b/i, 'EDP'],
@@ -44,9 +45,11 @@ const mend = (s) => {
   return fixed.includes('\uFFFD') ? s : fixed;
 };
 const EDITION =
-  /[\s\-–—,:(]*\b(limited|special|collector'?s?|commemorative) edition( swarovski)?\)?|\bbejeweled\b|\bhandblown\b|\*[^*]*\*/gi;
+  /[\s\-–—,:(]*\b(limited|special|collector'?s?|commemorative) edition( swarovski)?\)?|\bbejeweled\b|\bhandblown\b|(?<!\S)\*.*$|\uFE0F|\s[-–—]*\s*inspired by .*$/gi;
 const FOR_WHOM =
   /(\s*[-–—]\s*|\s+)((delightful \w+ - )?(perfume|fragrance|cologne)s? )?for (men|women)( ?(&|and) (men|women))?\s*$|\s[-–—]\s*unisex\s*$/i;
+
+const FOR_WHOM_END = /\s[-–—]\s*(for )?((men|women)( ?(&|and) (men|women))?|unisex)\s*$/i;
 
 const plain = (html) =>
   html
@@ -91,7 +94,12 @@ function cleanName(title, brand, cutDash) {
     .replace(/(?<!\bthe\s)\bperfume\s*$/i, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s\-–—|:,]+|[\s\-–—|:,/]+$|(?<!\w)'$|(?<=\s)'$/g, '')
-    .replace(/^[“"](.*)[”"]$/, '$1');
+    .replace(/^[“"](.*)[”"]$/, '$1')
+    .replace(/\s+([,.])/g, '$1')
+    .replace(FOR_WHOM_END, '')
+    .replace(/^([^']*)'$/, '$1')
+    .replace(/[\s,.]+$/, (m) => (/\S/.test(m) && !/ /.test(m) && m === '.' ? m : ''))
+    .trim();
   // Titles in capitals become normal words
   return simple === simple.toUpperCase() && /[A-Z]{4}/.test(simple)
     ? simple.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase())
@@ -100,7 +108,7 @@ function cleanName(title, brand, cutDash) {
 
 /* Words that describe a scent rather than name something you can smell in it */
 const VAGUE = new Set(
-  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,oriental,animalic,powder,florals,sweet notes,floral notes,woody notes,fresh notes,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,notes,note,accord,linalool,limonene,coumarin,yes,no'.split(
+  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,oriental,animalic,powder,florals,sweet notes,floral notes,woody notes,fresh notes,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,notes,warm,clean,boozy,salty,refreshing,watery,sea,spiced,herbaceous,soft,rich,airy,note,accord,linalool,limonene,coumarin,yes,no'.split(
     ',',
   ),
 );
@@ -137,10 +145,11 @@ export function tidyNote(note) {
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})]+$/gu, '')
     .replace(/^(key )?(notes?|accords?)\s*(of|:)\s*/, '')
     .replace(/^(it )?(opens?|opening|begins?|starts?) (with|on) /, '')
+    .replace(/^(base|blend|heart|mix) of /, '')
     .replace(/^(a|an|the|of|with|and|hints? of|touch of|namely) /, '')
     .replace(/^((fresh|creamy|juicy|crisp|sparkling|warm|soft|velvety|rich|luscious|delicate|vibrant|zesty|sensual|elegant|luminous|radiant|bright|deep|lush),? )+(?=\p{L})/u, '')
-    .replace(/\s*\([^)]*\)?/g, '')
-    .replace(/( (essential oil|absolute|oil|essence|extract|concrete|resinoid|orpur|lmr|he|co₂|co2|accord|note))+$/, '')
+    .replace(/\s*\([^)]*\)?|\)/g, '')
+    .replace(/( (for life|essential oil|absolute|oil|essence|extract|concrete|resinoid|orpur|lmr|he|co₂|co2|accord|note))+$/, '')
     .trim();
   n = SAME.get(n) || n;
   return /:|\b(famil|profile|main accord|creating|drawing|inspired|free|vegan|lasting|perfect|this|that|your|our|is|are|to)\b/.test(n) ||
@@ -281,7 +290,7 @@ export function toRow(product, shop, known) {
     return { skip: 'not a perfume' };
   if (shop.vendor && !new RegExp(shop.vendor, 'i').test(product.vendor || '')) return { skip: 'another brand' };
   const name = cleanName(title, shop.brand, shop.cutDash);
-  if (shop.skip?.includes(name)) return { skip: 'on the skip list' };
+  if (shop.skip?.includes(name) || (shop.skipIf && new RegExp(shop.skipIf, 'i').test(title))) return { skip: 'on the skip list' };
   if (!name || name.length > 60 || /\b(collection|collections|set|bundle)$/i.test(name)) return { skip: 'no clear name' };
   const text = plain(product.body_html || '');
   const strength =
@@ -433,7 +442,7 @@ async function main() {
         if (name) unsure.push(name);
       }
     }
-    for (const row of merge(dropSharedEnding(found))) {
+    for (const row of merge(shop.keepEnding ? found : dropSharedEnding(found))) {
       const listed = sameIn(mine, row);
       if (listed) {
         if (keyOf(listed[2], listed[1]) === keyOf(row[2], row[1]) || listed[0] === row[0])
