@@ -1,6 +1,7 @@
 /* Screens, saving and events */
-import { A, CODES, DF, LEGACY, ALL, parse, types, fill, fold, prep } from './scents.js';
+import { A, CODES, DF, LEGACY, ALL, parse, types, fill, fold, prep, readNotes } from './scents.js';
 import { TAGS, vec, learn } from './taste.js';
+import { loadAll, save } from './store.js';
 let BASE = [],
   IDX = new Map();
 /* Five plain answers instead of a 1 to 10 scale. Older number ratings show under the closest answer. */
@@ -32,8 +33,7 @@ let S = {},
   model = learn([]),
   sure2 = null,
   live = [],
-  form = { name: '', house: '', top: '', mid: '', base: '' };
-const KEY = 'fragrance-shelf-v1';
+  form = { name: '', house: '', text: '' };
 let CU = [],
   CUK = '';
 const custom = () => {
@@ -89,11 +89,7 @@ function put(id, d) {
   if (!ready) return toast('Still loading your ratings. Try again in a moment.');
   if (d) S[id] = d;
   else delete S[id];
-  try {
-    localStorage.setItem(KEY, JSON.stringify(S));
-  } catch {
-    toast('This browser is blocking saved data.');
-  }
+  save(id, d, S).catch(() => toast('That did not save. Try again.'));
   draw();
 }
 /* Bottles: 3D renders of six original shapes. Each brand keeps one shape, and the liquid takes the main scent's colour. */
@@ -275,7 +271,7 @@ ${
               [
                 'I own',
                 r.filter((x) => x.own),
-                'Nothing marked as owned yet. Open a fragrance and tap I own this.',
+                'Nothing marked as owned yet. Open a fragrance and tap I own it.',
               ],
               [
                 'Only smelled',
@@ -287,7 +283,7 @@ ${
               .join('')
           : l.length
             ? list(l)
-            : `<p class="s">${own === '1' ? 'Nothing marked as owned yet. Open a fragrance and tap I own this.' : 'Nothing here. Everything you rated is marked as owned.'}</p>`
+            : `<p class="s">${own === '1' ? 'Nothing marked as owned yet. Open a fragrance and tap I own it.' : 'Nothing here. Everything you rated is marked as owned.'}</p>`
       }`
     : '<p class="note">Fragrances you rate show up here. Find one you know in Search.</p>'
 }
@@ -415,6 +411,15 @@ function draw() {
 }
 const X =
   '<button class="x" data-act="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button>';
+const findNotes = () =>
+  'https://www.google.com/search?q=' +
+  encodeURIComponent(`${form.house} ${form.name} fragrance top middle base notes`.trim());
+const got = (n, any) =>
+  any
+    ? `<p class="s">Found ${any} note${any > 1 ? 's' : ''}. Fix the text above if something is wrong.</p>${pyramid(n)}`
+    : form.text.trim()
+      ? '<p class="s">No notes found yet. Try typing them with commas between, like bergamot, jasmine, musk.</p>'
+      : '';
 function pyramid(f) {
   if (f.rough)
     return '<h3>Notes</h3><p class="s">No note list yet, so the match uses approximate scent types.</p>';
@@ -430,25 +435,42 @@ function pyramid(f) {
     ? `<h3>Notes</h3><dl><div>${dd(got[0][2])}</div></dl><p class="s">This one isn't split into top, middle and base.</p>`
     : `<h3>Notes</h3><dl>${L.map(([t, s, l]) => `<div><dt>${t} <span>${s}</span></dt>${l?.length ? dd(l) : '<dd class="s">Not listed</dd>'}</div>`).join('')}</dl>`;
 }
+/* What the person has picked but not saved yet */
+let draft = null,
+  leaving = false;
+const begin = (id) => {
+  const r = S['r-' + id];
+  open = id;
+  cd = null;
+  leaving = false;
+  draft = { score: r?.score || 0, own: !!r?.own, tags: [...(r?.tags || [])] };
+};
+const changed = () => {
+  if (!draft || !by(open)) return false;
+  const r = S['r-' + open];
+  return (
+    draft.score !== (r?.score || 0) ||
+    draft.own !== !!r?.own ||
+    [...draft.tags].sort().join() !== [...(r?.tags || [])].sort().join()
+  );
+};
+function saveBar(r) {
+  if (leaving)
+    return `<div class="save"><p>${r ? 'Save your changes?' : 'Add this before you go?'}</p><div class="wrap"><button class="btn go" data-act="commit">${r ? 'Save' : 'Add it'}</button><button class="btn" data-act="discard">Don't save</button></div></div>`;
+  if (r && !changed())
+    return '<div class="save done"><p>On your shelf</p><button class="btn" data-act="close">Done</button></div>';
+  return `<div class="save"><button class="btn go" data-act="commit" ${draft.score ? '' : 'disabled'}>${r ? 'Save changes' : draft.score ? 'Add to my shelf' : 'Pick a rating to add it'}</button></div>`;
+}
 function sheet() {
   const d = $('dlg'),
     keep = d.open && d.dataset.id === open ? d.scrollTop : 0;
   let h;
   $('toast').parentNode === d && document.body.append($('toast'));
-  if (open === 'add')
-    h = `${X}<div class="body"><h2>Add a fragrance</h2><p class="s">Copy the notes from the brand's page, with commas between them.</p>${[
-      ['name', 'Name', ''],
-      ['house', 'Brand', ''],
-      ['top', 'Top notes', 'bergamot, ginger, pear'],
-      ['mid', 'Middle notes', 'jasmine, clary sage'],
-      ['base', 'Base notes', 'vetiver, musk, cedar'],
-    ]
-      .map(
-        ([k, l, p]) =>
-          `<label>${l}<input id="f-${k}" data-f="${k}" maxlength="${k === 'name' || k === 'house' ? 80 : 400}" placeholder="${p}" value="${esc(form[k])}"></label>`,
-      )
-      .join('')}<button class="btn go" style="width:100%" data-act="saveadd">Add fragrance</button></div>`;
-  else if (open === 'paste')
+  if (open === 'add') {
+    const n = readNotes(form.text, DF),
+      any = n.top.length + n.mid.length + n.base.length;
+    h = `${X}<div class="body"><h2>Add a missing fragrance</h2><label>Name<input id="f-name" data-f="name" maxlength="80" autocomplete="off" value="${esc(form.name)}"></label><label>Brand<input id="f-house" data-f="house" maxlength="80" autocomplete="off" value="${esc(form.house)}"></label><label>Notes<textarea id="f-text" data-f="text" rows="5" maxlength="4000" placeholder="Paste the notes or description from a shop or the brand's page">${esc(form.text)}</textarea></label><p><a target="_blank" rel="noopener" id="f-find" href="${findNotes()}">Find its notes online</a></p><div id="f-got">${got(n, any)}</div></div><div class="save"><button class="btn go" data-act="saveadd">Next: rate it</button></div>`;
+  } else if (open === 'paste')
     h = `${X}<div class="body"><h2>Paste ratings</h2><p class="s">On your other device, open My taste and tap Copy my ratings. Paste the text here. Ratings already on this device stay unless the pasted ones cover the same fragrance.</p><label>Copied ratings<input id="pv" autocomplete="off"></label><button class="btn go" style="width:100%" data-act="dopaste">Add these ratings</button></div>`;
   else {
     const f = by(open);
@@ -467,39 +489,64 @@ function sheet() {
       u =
         'https://www.google.com/search?q=' +
         encodeURIComponent(f.house + ' ' + f.name + ' fragrance rating votes Fragrantica Parfumo');
-    h = `<div style="--t:${main(f)}">${X}<div class="top">${bottle(f, 1)}<div><h2>${esc(f.name)}</h2><p>${esc(f.house)}</p><p style="font-size:15px">${esc([f.conc, f.year].filter(Boolean).join(', '))}</p></div></div></div><div class="body">
-<div class="two"><div>Your match<b>${v ? pct(g) : '?'}</b><span class="s">${r ? 'before you rated it' : v || `Rate ${Math.max(1, 3 - model.n)} more ${model.n < 3 ? 'first' : 'like it'}`}</span></div><button data-act="cedit">Community<b>${k ? k.v.toFixed(1) : 'Add'}</b><span class="s">${k ? `out of 10${k.votes ? `, ${k.votes.toLocaleString()} votes` : ''}` : 'Type in a rating'}</span></button></div>
+    h = `${X}<div style="--t:${main(f)}"><div class="top">${bottle(f, 1)}<div><h2>${esc(f.name)}</h2><p>${esc(f.house)}</p><p style="font-size:15px">${esc([f.conc, f.year].filter(Boolean).join(', '))}</p></div></div></div><div class="body">
+<div class="two"><div>${r ? 'Your rating' : 'Your match'}<b${r ? ' class="w"' : ''}>${r ? LEVEL[near(r.score)][1] : v ? pct(g) : '?'}</b><span class="s">${r ? (r.own ? 'You own this' : 'Only smelled') : v || `Rate ${Math.max(1, 3 - model.n)} more ${model.n < 3 ? 'first' : 'like it'}`}</span></div><button data-act="cedit">Community<b>${k ? k.v.toFixed(1) : 'Add'}</b><span class="s">${k ? `out of 10${k.votes ? `, ${k.votes.toLocaleString()} votes` : ''}` : 'Type in a rating'}</span></button></div>
 ${cd ? `<div class="note"><p>Find the score on a review site, then enter it here. <a target="_blank" rel="noopener" href="${u}">Look it up</a></p><div class="tri"><label>Score<input id="cs" data-c="score" inputmode="decimal" value="${esc(cd.score)}"></label><label>Out of<select id="co" data-c="of"><option ${cd.of == 5 ? 'selected' : ''}>5</option><option ${cd.of == 10 ? 'selected' : ''}>10</option></select></label><label>Votes<input id="cv" data-c="votes" inputmode="numeric" value="${esc(cd.votes)}"></label></div><div class="wrap"><button class="btn go" data-act="csave">Save rating</button><button class="btn" data-act="ccancel">Cancel</button></div></div>` : ''}
 ${k && k.votes && k.votes < 100 ? '<p class="s">Few votes so far, so the community score could move a lot.</p>' : ''}
 ${v && !r && (up.length || dn.length) ? `<p>${up.length ? `You tend to like ${esc(and(up))}. ` : ''}${dn.length ? `You tend to avoid ${esc(and(dn))}. ` : ''}<span class="s">Confidence is ${sureness(g)}.</span></p>` : ''}
-<h3>${r ? 'What you thought' : 'Have you smelled it?'}</h3><div class="five">${LEVEL.map(([s, t, m], i) => `<button data-score="${s}" class="${r && near(r.score) === i ? 'on' : ''}" aria-pressed="${!!r && near(r.score) === i}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.500 9.500v.1M15.500 9.500v.1" stroke-width="2.600"/><path d="${m}"/></svg>${t}</button>`).join('')}</div>
+<h3>${draft.score ? 'What you thought' : 'Have you smelled it?'}</h3><div class="five">${LEVEL.map(([s, t, m], i) => `<button data-score="${s}" class="${draft.score && near(draft.score) === i ? 'on' : ''}" aria-pressed="${!!draft.score && near(draft.score) === i}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.500 9.500v.1M15.500 9.500v.1" stroke-width="2.600"/><path d="${m}"/></svg>${t}</button>`).join('')}</div>
 ${
-  r
-    ? `<h3>What stood out?</h3><div class="wrap">${Object.entries(TAGS)
+  draft.score
+    ? `<h3>Do you own it?</h3><div class="wrap">${[
+        ['', 'Only smelled it'],
+        ['1', 'I own it'],
+      ]
         .map(
-          ([t, x]) =>
-            `<button class="pill ${r.tags?.includes(t) ? 'on' : ''}" data-tag="${t}" aria-pressed="${!!r.tags?.includes(t)}">${x[0]}</button>`,
+          ([o, n]) =>
+            `<button class="pill ${draft.own === !!o ? 'on' : ''}" data-own="${o}" aria-pressed="${draft.own === !!o}">${n}</button>`,
         )
         .join(
           '',
-        )}</div><div class="wrap"><button class="pill ${r.own ? 'on' : ''}" data-own="${r.own ? '' : 1}" aria-pressed="${!!r.own}">I own this</button><button class="pill" data-act="unrate">Remove my rating</button></div>`
+        )}</div><h3>What stood out? <span class="s">Optional</span></h3><div class="wrap">${Object.entries(
+        TAGS,
+      )
+        .map(
+          ([t, x]) =>
+            `<button class="pill ${draft.tags.includes(t) ? 'on' : ''}" data-tag="${t}" aria-pressed="${draft.tags.includes(t)}">${x[0]}</button>`,
+        )
+        .join('')}</div>`
     : ''
 }
 ${pyramid(f)}
 <h3>How long it lasts</h3><p>${ls != null ? `About ${dur(ls * 36e5)} on your skin. ` : ''}${f.lon ? `10ML's editors give it ${f.lon} out of 5 for how long it lasts and ${f.pro} out of 5 for how far it carries.` : ls != null ? '' : "Everyone's skin is different, so time it on yours."}</p><button class="btn" style="width:100%" data-act="test" ${on ? 'disabled' : ''}>${on ? 'Test running' : 'Time it on my skin'}</button>
-<p class="s">${f.custom && !f.src ? 'Added by you' : f.rough ? 'Approximate entry' : /^(better-world|chanel|nautica|tom-ford-eau-de-soleil-blanc$)/.test(f.id) ? 'Notes from the brand, a shop or a review' : CREDIT}</p>${f.custom ? `<button class="btn" data-act="del">${sure2 === f.id ? 'Tap again to delete' : 'Delete this fragrance'}</button>` : ''}</div>`;
+<p class="s">${f.custom && !f.src ? 'Added by you' : f.rough ? 'Approximate entry' : /^(better-world|chanel|nautica|tom-ford-eau-de-soleil-blanc$)/.test(f.id) ? 'Notes from the brand, a shop or a review' : CREDIT}</p>${f.custom ? `<button class="btn" data-act="del">${sure2 === f.id ? 'Tap again to delete' : 'Delete this fragrance'}</button>` : ''}${r ? '<button class="btn" data-act="unrate">Remove from my shelf</button>' : ''}</div>${saveBar(r)}`;
   }
   d.innerHTML = h;
   d.dataset.id = open;
   if (!d.open) d.showModal();
   d.scrollTop = keep;
 }
+/* Closing with something unsaved asks first */
+const leave = () => {
+  if (changed() && draft.score && !leaving) {
+    leaving = true;
+    sheet();
+  } else shut();
+};
 const shut = () => {
+  draft = null;
+  leaving = false;
   open = null;
   cd = null;
   sure2 = null;
   $('dlg').close();
 };
+$('dlg').addEventListener('cancel', (e) => {
+  if (changed() && draft.score && !leaving) {
+    e.preventDefault();
+    leave();
+  }
+});
 $('dlg').addEventListener('close', () => {
   open = null;
   cd = null;
@@ -514,7 +561,12 @@ document.addEventListener('input', (e) => {
     $('res').innerHTML = results();
     ask();
   }
-  if (t.dataset.f) form[t.dataset.f] = t.value;
+  if (t.dataset.f) {
+    form[t.dataset.f] = t.value;
+    const n = readNotes(form.text, DF);
+    if ($('f-got')) $('f-got').innerHTML = got(n, n.top.length + n.mid.length + n.base.length);
+    if ($('f-find')) $('f-find').href = findNotes();
+  }
   if (t.dataset.c && cd) cd[t.dataset.c] = t.value;
 });
 document.addEventListener('change', (e) => {
@@ -543,7 +595,7 @@ const keepLive = () => {
     };
 };
 document.addEventListener('click', (e) => {
-  if (e.target === $('dlg')) return shut();
+  if (e.target === $('dlg')) return leave();
   const b = e.target.closest('button');
   if (!b) return;
   const x = b.dataset,
@@ -557,8 +609,7 @@ document.addEventListener('click', (e) => {
     scrollTo(0, 0);
     if (tab === 'find' && b.closest('main')) $('q').focus();
   } else if (x.open) {
-    open = x.open;
-    cd = null;
+    begin(x.open);
     sheet();
   } else if ('typ' in x) {
     typ = x.typ;
@@ -575,28 +626,46 @@ document.addEventListener('click', (e) => {
     own = x.shelf;
     draw();
   } else if (x.score) {
-    if (!ready) return toast('Still loading. Try again in a moment.');
-    keepLive();
-    const n = !r;
-    put(k, { kind: 'rating', tags: [], own: false, ...r, score: +x.score, at: Date.now() });
-    if (n)
-      toast(
-        model.n < 3
-          ? `Saved. ${3 - model.n} more to go.`
-          : model.n === 3
-            ? 'Saved. Your matches are ready in For you.'
-            : 'Saved to your shelf.',
-      );
-  } else if ('own' in x) put(k, { ...r, own: !!x.own });
-  else if (x.tag) {
-    const t = r.tags || [];
-    put(k, { ...r, tags: t.includes(x.tag) ? t.filter((y) => y !== x.tag) : [...t, x.tag] });
+    draft.score = +x.score;
+    leaving = false;
+    sheet();
+  } else if ('own' in x) {
+    draft.own = !!x.own;
+    leaving = false;
+    sheet();
+  } else if (x.tag) {
+    const t = draft.tags;
+    draft.tags = t.includes(x.tag) ? t.filter((y) => y !== x.tag) : [...t, x.tag];
+    leaving = false;
+    sheet();
   } else if (x.gone) {
     put(x.gone, { ...S[x.gone], end: Date.now() });
     toast('Saved how long it lasted.');
   } else if (x.drop) put(x.drop, null);
-  else if (x.act === 'close') shut();
-  else if (x.act === 'cedit') {
+  else if (x.act === 'close') leave();
+  else if (x.act === 'discard') shut();
+  else if (x.act === 'commit') {
+    if (!draft.score) {
+      leaving = false;
+      sheet();
+      return toast('Pick a rating first.');
+    }
+    if (!ready) return toast('Still loading. Try again in a moment.');
+    keepLive();
+    const f = by(open),
+      to = draft;
+    shut();
+    put(k, { kind: 'rating', ...r, ...to, at: Date.now() });
+    toast(
+      r
+        ? `Saved your changes to ${f.name}.`
+        : model.n < 3
+          ? `${f.name} is on your shelf. Rate ${3 - model.n} more to get matches.`
+          : model.n === 3
+            ? `${f.name} is on your shelf. Your matches are ready in For you.`
+            : `${f.name} is on your shelf.`,
+    );
+  } else if (x.act === 'cedit') {
     const d = S['k-' + open];
     cd = d ? { score: d.score, of: d.of, votes: d.votes || '' } : { score: '', of: 5, votes: '' };
     sheet();
@@ -614,28 +683,16 @@ document.addEventListener('click', (e) => {
     keepLive();
     put('k-' + open, { kind: 'public', score: n, of, votes: vt, at: Date.now() });
   } else if (x.act === 'add') {
-    form = { name: q, house: '', top: '', mid: '', base: '' };
+    form = { name: q, house: '', text: '' };
     open = 'add';
     sheet();
   } else if (x.act === 'saveadd') {
-    const sp = (t) =>
-        [
-          ...new Set(
-            t
-              .toLowerCase()
-              .split(/[,;\n]/)
-              .map((y) => y.trim())
-              .filter(Boolean),
-          ),
-        ].slice(0, 25),
-      top = sp(form.top),
-      mid = sp(form.mid),
-      base = sp(form.base);
+    const { top, mid, base } = readNotes(form.text, DF);
     if (!form.name.trim() || top.length + mid.length + base.length < 2)
-      return toast('Add a name and at least 2 notes.');
+      return toast(form.name.trim() ? 'Add at least 2 notes.' : 'Add a name.');
     if (!ready) return toast('Still loading. Try again in a moment.');
     const id = 'c-' + Date.now().toString(36);
-    open = id;
+    begin(id);
     put(id, { kind: 'custom', name: form.name.trim(), house: form.house.trim(), top, mid, base });
   } else if (x.act === 'test') {
     keepLive();
@@ -644,8 +701,12 @@ document.addEventListener('click', (e) => {
     tab = 'shelf';
     put('t-' + Date.now().toString(36), { kind: 'test', frag: id, start: Date.now() });
     scrollTo(0, 0);
-  } else if (x.act === 'unrate') put(k, null);
-  else if (x.act === 'copy')
+  } else if (x.act === 'unrate') {
+    const n = by(open).name;
+    shut();
+    put(k, null);
+    toast(`Removed ${n} from your shelf.`);
+  } else if (x.act === 'copy')
     navigator.clipboard.writeText(JSON.stringify(S)).then(
       () => toast('Copied. Paste it into the other app.'),
       () => toast('Copying was blocked. Try again.'),
@@ -701,13 +762,10 @@ async function data() {
   BASE = [...a, ...LEGACY.map(prep)];
   IDX = new Map(BASE.map((f) => [f.id, f]));
 }
-/* Ratings live only in this browser */
 async function load() {
   try {
     await data();
-    try {
-      S = JSON.parse(localStorage.getItem(KEY)) || {};
-    } catch {}
+    S = await loadAll();
     ready = true;
     draw();
   } catch {

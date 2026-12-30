@@ -16,6 +16,7 @@ _Screenshots use sample ratings._
 - **Shows full notes** for about 6,000 fragrances, split into top, middle and base where the source lists them that way.
 - **Keeps your shelf,** with what you own apart from what you have only smelled.
 - **Times how long a scent lasts** on your own skin.
+- **Takes missing fragrances.** Paste the notes from any shop page and it sorts them into top, middle and base.
 - **Holds a community rating** you type in, next to your personal match.
 - **Works offline** once it has loaded.
 
@@ -56,6 +57,7 @@ npm test    # checks the data and the matching model (needs Node 22 or later)
 | --- | --- |
 | `index.html`, `css/`, `js/app.js` | The screens |
 | `js/scents.js`, `js/taste.js` | Scent types and the matching model |
+| `js/store.js` | Where ratings are saved |
 | `data/perfumes.json` | The fragrance list |
 | `assets/` | Bottles and icons |
 | `sw.js` | Offline support |

@@ -569,3 +569,69 @@ label select {
 #toast:empty {
   display: none;
 }
+
+/* The button that saves stays in reach while the sheet scrolls */
+.save {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.save > .btn {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 27px;
+}
+.save p {
+  font-weight: 600;
+}
+.save .wrap {
+  margin-top: 10px;
+}
+.save .wrap .btn {
+  flex: 1;
+}
+.save.done {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.save.done > .btn {
+  width: auto;
+  min-width: 120px;
+}
+.btn:disabled {
+  background: var(--fill);
+  color: var(--soft);
+  cursor: default;
+}
+.two b.w {
+  font-size: 23px;
+  line-height: 1.45;
+}
+h3 .s {
+  font-weight: 400;
+}
+textarea {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--fill);
+  resize: vertical;
+}
+textarea:focus {
+  border-color: var(--wine);
+  outline: 0;
+}
+#f-got > * + * {
+  margin-top: 14px;
+}
+label textarea {
+  font-weight: 400;
+}

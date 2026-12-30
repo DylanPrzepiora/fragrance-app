@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ALL, DF, fill, types } from '../js/scents.js';
+import { ALL, DF, fill, readNotes, types } from '../js/scents.js';
 import { learn } from '../js/taste.js';
 
 const rows = JSON.parse(readFileSync(new URL('../data/perfumes.json', import.meta.url)));
@@ -55,4 +55,22 @@ test('guesses stay between 1 and 10 and start out unsure', () => {
     const { p } = model.guess(f);
     assert.ok(p >= 1 && p <= 10);
   }
+});
+
+test('pasted notes are sorted into top, middle and base', () => {
+  const a = readNotes(
+    'Top notes: Bergamot, Pink Pepper\nHeart notes: Jasmine and Rose\nBase: Vetiver, White Musk',
+    DF,
+  );
+  assert.deepEqual(a, {
+    top: ['bergamot', 'pink pepper'],
+    mid: ['jasmine', 'rose'],
+    base: ['vetiver', 'white musk'],
+  });
+  const b = readNotes(
+    'Opens with sparkling bergamot, then a heart of jasmine over warm vanilla you will love.',
+    DF,
+  );
+  assert.deepEqual([...b.top, ...b.mid, ...b.base].sort(), ['bergamot', 'jasmine', 'vanilla']);
+  assert.deepEqual(readNotes('Free shipping on orders over $50', DF), { top: [], mid: [], base: [] });
 });
