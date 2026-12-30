@@ -10,7 +10,8 @@
      node tools/add_from_shops.js --only "Phlur"
 
    To cover another brand, add its own shop to tools/shops.json. If the shop does not say
-   how strong its perfumes are, give it a "strength" there, such as "EDP". */
+   how strong its perfumes are, give it a "strength" there, such as "EDP".
+   "skip" lists names that look like a perfume but are not, such as a mixed box. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ALL, DF, fill, fold, readNotes } from '../js/scents.js';
@@ -57,6 +58,7 @@ function cleanName(title, brand) {
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
     .replace(/\s+(\||with )\s*.*$/i, ' ') // "Mango Hour | Viral Vanilla", "002 with neroli and jasmine"
     .replace(/[\s-]+EN\s*$/, ' ')
+    .replace(/\b(deluxe|full[- ]size) bottle\b/i, ' ')
     .replace(/extrait( de parfum)?|eau de (parfum|toilette|cologne)|\bed[ptc]\b/gi, ' ')
     .replace(/\b\d+(\.\d+)?\s?(ml|oz|fl\.? ?oz)\b\.?/gi, ' ')
     .replace(new RegExp(`^\\s*${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( perfumes?)?\\b`, 'i'), ' ')
@@ -109,6 +111,7 @@ export function toRow(product, shop, known) {
   const title = product.title || '';
   if (NOT_PERFUME.test(`${title} ${product.product_type || ''}`)) return { skip: 'not a perfume' };
   const name = cleanName(title, shop.brand);
+  if (shop.skip?.includes(name)) return { skip: 'on the skip list' };
   if (!name || name.length > 60) return { skip: 'no clear name' };
   const text = plain(product.body_html || '');
   const strength =
@@ -132,6 +135,8 @@ export function toRow(product, shop, known) {
     base,
     0,
     0,
+    slug(`${shop.brand} ${name}`),
+    'shop',
   ]);
   return count(row) < 3 ? { skip: 'fewer than 3 notes found' } : { row };
 }
