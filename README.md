@@ -67,3 +67,7 @@ npm test    # checks the data and the matching model (needs Node 22 or later)
 - Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. Nine entries 10ML lacks were added from brands, shops and reviews.
 - The six bottle designs are original 3D renders. They don't show the real bottles.
 - Fragrance and brand names belong to their owners. This project isn't connected to any of them.
+
+## License
+
+The code and bottle renders are under the [MIT License](LICENSE). The fragrance data in `data/perfumes.json` is not: it comes from the 10ML Fragrance Index and stays under [their terms](https://mcp.10ml.com/terms).
