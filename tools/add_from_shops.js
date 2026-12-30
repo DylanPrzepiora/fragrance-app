@@ -318,6 +318,11 @@ export function toRow(product, shop, known) {
     product.handle ? new URL(`/products/${product.handle}`, shop.url).href : 'shop',
   ]);
   if (count(row) < 3) return { skip: strength ? 'fewer than 3 notes found' : 'not clearly a perfume' };
+  // Part of a pyramid means part of the list was missed. Citrus only in the base means the labels were mixed up.
+  const [t, m, b] = [row[9], row[10], row[11]],
+    citrus = (l) => l.some((n) => /bergamot|lemon|grapefruit|mandarin|\blime\b/.test(n));
+  if ((t.length > 0) + (m.length > 0) + (b.length > 0) === 1) [row[9], row[10], row[11]] = [[], [...t, ...m, ...b], []];
+  else if (!t.length || !b.length || (citrus(b) && !citrus(t))) return { skip: 'note list looks incomplete or mixed up' };
   return strength ? { row } : { skip: 'strength not stated', name };
 }
 

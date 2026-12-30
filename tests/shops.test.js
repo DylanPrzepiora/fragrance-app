@@ -185,3 +185,10 @@ test('notes come from a list, not from the story', () => {
   ]);
   assert.deepEqual(notes('<ul><li>Lemon</li><li>Rose</li><li>Musk</li></ul>'), [[], ['lemon', 'rose', 'musk'], []]);
 });
+
+test('a broken note list is turned down', () => {
+  const skip = (html) => toRow(product('Grove Eau de Parfum', html), shop, DF).skip;
+  assert.match(skip('<p>Middle: rose, jasmine</p><p>Base: musk, cedar</p>'), /incomplete/);
+  assert.match(skip('<p>Top: rose, cedar</p><p>Base: bergamot, musk</p>'), /mixed up/);
+  assert.equal(skip('<p>Top: bergamot, rose</p><p>Base: musk, cedar</p>'), undefined);
+});
