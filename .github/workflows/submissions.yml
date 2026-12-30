@@ -4,7 +4,7 @@ on:
     types: [opened, edited, labeled]
 permissions:
   contents: read
-concurrency: submissions
+concurrency: submission-${{ github.event.issue.number }}
 jobs:
   check:
     if: github.event.action != 'labeled' && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Where the notes come from')
@@ -54,19 +54,27 @@ jobs:
       - name: Add it
         env:
           BODY: ${{ github.event.issue.body }}
-        run: |
-          if ! node tools/from_submission.js --write > ../reply.md; then
-            gh issue edit "$NUMBER" --remove-label approved
-            gh issue comment "$NUMBER" --body-file ../reply.md
-            exit 1
-          fi
-          npm test
-      - name: Save it
+          BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data
-          git commit -m "Add a submitted fragrance (#$NUMBER)"
-          git push
+          # Several can be approved at once, so start again from the newest list if another one got in first
+          for try in 1 2 3 4 5; do
+            git fetch -q origin "$BRANCH"
+            git reset -q --hard "origin/$BRANCH"
+            if ! node tools/from_submission.js --write > ../reply.md; then
+              gh issue edit "$NUMBER" --remove-label approved
+              gh issue comment "$NUMBER" --body-file ../reply.md
+              exit 1
+            fi
+            npm test
+            git add data
+            git commit -qm "Add a submitted fragrance (#$NUMBER)"
+            if git push -q origin "HEAD:$BRANCH"; then saved=1; break; fi
+            sleep $((RANDOM % 10 + 3))
+          done
+          [ "$saved" = 1 ]
+      - name: Update the live app and close the submission
+        run: |
           gh api -X POST "repos/$GH_REPO/pages/builds" >/dev/null 2>&1 || true # update the live app
           gh issue close "$NUMBER" --comment "$(cat ../reply.md)"

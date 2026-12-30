@@ -23,7 +23,7 @@ const AGENT = 'fragrance-app (+https://github.com/DylanPrzepiora/fragrance-app)'
 const PAUSE = 1500; // between requests to the same shop
 
 const NOT_PERFUME =
-  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cream|body cream|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
+  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cre[aè]?me?|body cream|body whip|laundry|beard|rollerball|formula \d|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
 const STRENGTHS = [
   [/extrait/i, 'Extrait'],
   [/eau de parfum|\bedp\b/i, 'EDP'],
@@ -61,6 +61,7 @@ const sameAs = (brand, name) =>
 function cleanName(title, brand) {
   const simple = title
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
+    .replace(/\s+[-–—]\s+[^-–—]*\b(fragrance|cologne|perfume)\s*$/i, ' ') // "Dead Dinosaur - Gasoline Fragrance"
     .replace(/\s+(\||with )\s*.*$/i, ' ') // "Mango Hour | Viral Vanilla", "002 with neroli and jasmine"
     .replace(/[\s-]+EN\s*$/, ' ')
     .replace(PACKAGING, ' ')
