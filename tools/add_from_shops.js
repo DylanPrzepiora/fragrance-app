@@ -280,7 +280,7 @@ async function main() {
         perfumes = products.filter((p) => toRow(p, shop, DF).row);
       for (const p of products) {
         const { row, skip } = toRow(p, shop, DF);
-        if (row && isMixedBox(p, perfumes)) mixed.push(row[1]);
+        if (row && !have.has(keyOf(row[2], row[1])) && isMixedBox(p, perfumes)) mixed.push(row[1]);
         else if (row) found.push(row);
         else why[skip] = (why[skip] || 0) + 1;
       }
