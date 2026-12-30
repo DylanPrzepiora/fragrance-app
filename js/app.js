@@ -375,26 +375,27 @@ function results() {
     nt = [];
   for (const f of all) {
     if (w.every((x) => f.key.includes(x))) nm.push(f);
-    else if (nt.length < 400 && ALL(f).some((x) => fold(x).includes(t))) nt.push(f);
+    else if (!NICK[t] && nt.length < 400 && ALL(f).some((x) => fold(x).includes(t))) nt.push(f);
   }
-  let close = false;
-  if (!nm.length && !nt.length) {
+  /* Few results by name: also offer ones that are a typo away */
+  const maybe = [];
+  if (nm.length < 3 && nt.length < 3)
     for (const f of all) {
+      if (nm.includes(f) || nt.includes(f)) continue;
       const words = f.key.split(/[^\p{L}\p{N}&]+/u);
-      if (w.every((x) => words.some((y) => y.startsWith(x) || typo(x, y)))) nm.push(f);
+      if (w.every((x) => words.some((y) => y.startsWith(x) || typo(x, y)))) maybe.push(f);
     }
-    close = nm.length > 0;
-  }
   const so = (a, b) => (b.icon || 0) - (a.icon || 0) || a.name.length - b.name.length;
   nm.sort(so);
   nt.sort(so);
+  maybe.sort(so);
   const hit = [...nm, ...nt],
     lv = live.filter((f) => w.every((x) => f.key.includes(x)) && !IDX.has(f.id) && !S[f.id]);
   return (
-    (close ? '<p class="s" style="margin-bottom:6px">No exact match. Did you mean one of these?</p>' : '') +
     (hit.length ? list(hit.slice(0, 60)) : '') +
+    (maybe.length ? `<h2 style="margin:24px 0 4px">Did you mean</h2>${list(maybe.slice(0, 40))}` : '') +
     (lv.length ? `<h2 style="margin:24px 0 4px">New at 10ML</h2>${list(lv)}` : '') +
-    (!hit.length && !lv.length
+    (!hit.length && !lv.length && !maybe.length
       ? '<p class="note">Not in the list. It may be new, so add it with the notes from the brand\'s page.</p>'
       : hit.length > 60
         ? `<p class="s" style="margin-top:14px">Showing 60 of ${hit.length}. Type more to narrow it down.</p>`
