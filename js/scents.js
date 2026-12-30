@@ -150,4 +150,53 @@ const prep = (f) => {
   return f;
 };
 
-export { A, CODES, DF, LEGACY, ALL, parse, types, fill, fold, prep };
+/* Pull notes out of pasted text. Uses Top, Middle and Base labels when they are there.
+   Lists with commas are taken as typed. In sentences, only notes the list already knows are picked up. */
+const clean = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[®™*•·]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+function readNotes(text, known) {
+  const out = { top: [], mid: [], base: [] },
+    seen = new Set();
+  const add = (slot, note) => {
+    if (note.length > 1 && !seen.has(note) && seen.size < 40) {
+      seen.add(note);
+      out[slot].push(note);
+    }
+  };
+  const label =
+    /\b(top|head|opening|middle|mid|heart|base|dry ?down)(?: ?notes?)?(?: (?:are|is|of|include|includes))?\s*[:\-–—]\s*|\b(top|head|middle|heart|base) notes?\b(?: (?:are|is|of|include|includes))?\s*/gi;
+  const slotOf = (w) => (/top|head|opening/i.test(w) ? 'top' : /base|dry/i.test(w) ? 'base' : 'mid');
+  const marks = [...text.matchAll(label)],
+    parts = marks.length
+      ? marks.map((m, i) => [slotOf(m[1] || m[2]), text.slice(m.index + m[0].length, marks[i + 1]?.index)])
+      : [['mid', text]];
+  for (const [slot, raw] of parts) {
+    const bits = raw
+      .split(/[,;\n/|&•·]|\.\s|\.$|\band\b/i)
+      .map(clean)
+      .filter(Boolean);
+    const typed = bits.filter((b) => b.split(' ').length <= 3 && (known.has(b) || types(b).length));
+    if (bits.length > 1 && typed.length >= bits.length * 0.6) typed.forEach((b) => add(slot, b));
+    else {
+      const words = clean(raw)
+        .replace(/[^\p{L}\p{N}' -]/gu, ' ')
+        .split(/\s+/);
+      for (let i = 0; i < words.length; i++)
+        for (let n = 3; n > 0; n--) {
+          const w = words.slice(i, i + n).join(' ');
+          if (i + n <= words.length && known.has(w) && types(w).length) {
+            add(slot, w);
+            i += n - 1;
+            break;
+          }
+        }
+    }
+  }
+  return out;
+}
+
+export { readNotes, A, CODES, DF, LEGACY, ALL, parse, types, fill, fold, prep };

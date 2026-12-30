@@ -16,6 +16,7 @@ _Screenshots use sample ratings._
 - **Shows full notes** for about 6,000 fragrances, split into top, middle and base where the source lists them that way.
 - **Keeps your shelf,** with what you own apart from what you have only smelled.
 - **Times how long a scent lasts** on your own skin.
+- **Takes missing fragrances.** Paste the notes from any shop page and it sorts them into top, middle and base.
 - **Holds a community rating** you type in, next to your personal match.
 - **Works offline** once it has loaded.
 
@@ -56,15 +57,23 @@ npm test    # checks the data and the matching model (needs Node 22 or later)
 | --- | --- |
 | `index.html`, `css/`, `js/app.js` | The screens |
 | `js/scents.js`, `js/taste.js` | Scent types and the matching model |
+| `js/store.js` | Where ratings are saved |
 | `data/perfumes.json` | The fragrance list |
 | `assets/` | Bottles and icons |
 | `sw.js` | Offline support |
-| `tools/update_perfumes.py` | Refreshes the fragrance list |
+| `tools/update_perfumes.py` | Refreshes the fragrance list from 10ML |
+| `tools/add_from_shops.js` | Finds missing fragrances in brands' own shops |
 | `tools/render_bottles.py` | Renders the bottles in Blender |
+
+## Growing the list
+
+`tools/add_from_shops.js` reads the public catalogues of the brands in [`tools/shops.json`](tools/shops.json). It skips candles, sets and samples, leaves out shops whose robots.txt says no, and keeps only facts such as the name and notes.
+
+It runs every Monday and puts anything new on a branch to review. To run it now, open Actions, choose Find new fragrances, then Run workflow. To cover another brand, add its shop to `tools/shops.json`.
 
 ## Credits
 
-- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. Nine entries 10ML lacks were added from brands, shops and reviews.
+- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. Entries 10ML lacks, including 23 from Louis Vuitton, were added from brands, shops and reviews.
 - The six bottle designs are original 3D renders. They don't show the real bottles.
 - Fragrance and brand names belong to their owners. This project isn't connected to any of them.
 
