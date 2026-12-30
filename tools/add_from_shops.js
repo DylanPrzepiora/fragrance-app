@@ -158,9 +158,11 @@ export function lookalike(row, listed) {
   });
 }
 
-/* A box of several scents names them in its description */
+/* A box of several scents names them in its description. A page with its own top, middle and base notes is one perfume,
+   even if it goes on to suggest others. */
 export function isMixedBox(product, products) {
   const text = plain(product.body_html || '');
+  if (/\b(top|head)\b( notes?)?\s*:?/i.test(text) && /\bbase\b/i.test(text)) return false;
   const own = (product.title || '').toLowerCase();
   const named = new Set(
     products

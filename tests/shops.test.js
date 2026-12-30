@@ -156,4 +156,10 @@ test('a box that lists several scents is left out', () => {
     isMixedBox(product('Pick Of The Bunch', '<p>Try Wild Vanilla, Neon Rose and Black Lotus.</p>'), range),
   );
   assert.ok(!isMixedBox(range[0], range));
+  assert.ok(
+    !isMixedBox(
+      product('Sweet One', '<p>Top: fig. Base: musk.</p><p>Also try Wild Vanilla, Neon Rose, Black Lotus.</p>'),
+      range,
+    ),
+  );
 });
