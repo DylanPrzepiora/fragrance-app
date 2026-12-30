@@ -3,26 +3,27 @@
 
    Many brands run their shop on Shopify, which publishes the catalogue at /products.json.
    This reads it, skips candles, sets, samples and anything already in the list, and pulls out the notes.
-   Only facts are kept: name, brand, strength, year and notes. Descriptions are never saved.
+   Only facts are kept: name, brand, strength and notes, with a link to the page they came from.
+   Descriptions are never saved. A perfume we only have from 10ML is added too, so the open list has its own copy.
 
      node tools/add_from_shops.js            # show what it would add
-     node tools/add_from_shops.js --write    # add them to data/perfumes.json
+     node tools/add_from_shops.js --write    # add them to data/open/fragrances.json
      node tools/add_from_shops.js --only "Phlur"
 
    To cover another brand, add its own shop to tools/shops.json. If the shop does not say
-   how strong its perfumes are, give it a "strength" there, such as "EDP".
-   "skip" lists names that look like a perfume but are not, such as a mixed box. */
-import { readFileSync, writeFileSync } from 'node:fs';
+   how strong its perfumes are, give it a "strength" there, such as "EDP",
+   or "" to leave it blank. "skip" lists names that look like a perfume but are not, such as a mixed box. */
+import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ALL, DF, fill, fold, readNotes } from '../js/scents.js';
+import { ALL, DF, fill, fold, fromEntry, readNotes } from '../js/scents.js';
+import { readAll, readOpen, readTenml, readUnchecked, removeUnchecked, saveOpen } from './open-list.js';
 
-const DATA = new URL('../data/perfumes.json', import.meta.url);
 const SHOPS = new URL('./shops.json', import.meta.url);
 const AGENT = 'fragrance-app (+https://github.com/DylanPrzepiora/fragrance-app)';
 const PAUSE = 1500; // between requests to the same shop
 
 const NOT_PERFUME =
-  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cream|body cream|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
+  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cre[aè]?me?|body cream|body whip|laundry|beard|rollerball|formula \d|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
 const STRENGTHS = [
   [/extrait/i, 'Extrait'],
   [/eau de parfum|\bedp\b/i, 'EDP'],
@@ -45,7 +46,7 @@ const plain = (html) =>
     .replace(/&#0?39;|&rsquo;|&lsquo;/g, "'")
     .replace(/&[a-z]+;|&#\d+;/gi, ' ');
 
-const slug = (s) =>
+export const slug = (s) =>
   fold(s)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
@@ -60,6 +61,7 @@ const sameAs = (brand, name) =>
 function cleanName(title, brand) {
   const simple = title
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
+    .replace(/\s+[-–—]\s+[^-–—]*\b(fragrance|cologne|perfume)\s*$/i, ' ') // "Dead Dinosaur - Gasoline Fragrance"
     .replace(/\s+(\||with )\s*.*$/i, ' ') // "Mango Hour | Viral Vanilla", "002 with neroli and jasmine"
     .replace(/[\s-]+EN\s*$/, ' ')
     .replace(PACKAGING, ' ')
@@ -94,7 +96,7 @@ export function tidy(row) {
 const count = (row) => row[9].length + row[10].length + row[11].length;
 
 /* Shops list one scent several times: sizes, old names, translations. Keep the best name and the fullest notes. */
-const keyOf = (brand, name) =>
+export const keyOf = (brand, name) =>
   /^\d{3}\b/.test(name) ? slug(`${brand} ${name.slice(0, 3)}`) : sameAs(brand, name);
 const nameRank = (name) => (/^\d{3}$/.test(name) ? 2 : /,/.test(name) ? 1 : 0);
 export function merge(rows) {
@@ -176,7 +178,7 @@ export function isMixedBox(product, products) {
   return hits >= 3;
 }
 
-/* One shop product to one row of perfumes.json, or a reason it was skipped */
+/* One shop product to one row, or a reason it was skipped */
 export function toRow(product, shop, known) {
   const title = product.title || '';
   if (NOT_PERFUME.test(`${title} ${product.product_type || ''}`)) return { skip: 'not a perfume' };
@@ -187,15 +189,14 @@ export function toRow(product, shop, known) {
   const strength =
     STRENGTHS.find(([r]) => r.test(`${title} ${product.product_type || ''}`)) ||
     STRENGTHS.find(([r]) => r.test(text)) ||
-    (shop.strength ? [null, shop.strength] : null);
-  if (!strength) return { skip: 'not clearly a perfume' };
+    (typeof shop.strength === 'string' ? [null, shop.strength] : null);
   const { top, mid, base } = readNotes(text, known);
   const row = tidy([
     slug(`${shop.brand} ${name}`),
     name,
     shop.brand,
     0,
-    strength[1],
+    strength?.[1] || '',
     'u',
     shop.type || 'niche',
     0,
@@ -206,9 +207,10 @@ export function toRow(product, shop, known) {
     0,
     0,
     slug(`${shop.brand} ${name}`),
-    'shop',
+    product.handle ? new URL(`/products/${product.handle}`, shop.url).href : 'shop',
   ]);
-  return count(row) < 3 ? { skip: 'fewer than 3 notes found' } : { row };
+  if (count(row) < 3) return { skip: strength ? 'fewer than 3 notes found' : 'not clearly a perfume' };
+  return strength ? { row } : { skip: 'strength not stated', name };
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -259,64 +261,114 @@ async function catalogue(shop) {
   return all;
 }
 
+/* A row from a shop to an entry in the open list */
+export function toEntry(row) {
+  const [id, name, brand, , strength, , type, , , top, middle, base] = row;
+  const e = { id, name, brand };
+  if (strength) e.strength = strength;
+  e.type = type;
+  if (top.length || base.length) {
+    if (top.length) e.top = top;
+    if (middle.length) e.middle = middle;
+    if (base.length) e.base = base;
+  } else e.notes = middle;
+  e.source = row[15];
+  return e;
+}
+
+/* Shops are different servers, so several can be read at once. Each one still gets a pause between pages. */
+async function readShops(shops, atOnce = 8) {
+  const out = new Array(shops.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < shops.length) {
+      const i = next++;
+      out[i] = await catalogue(shops[i]).catch((e) => new Error(e.cause?.code || e.message));
+    }
+  };
+  await Promise.all(Array.from({ length: atOnce }, worker));
+  return out;
+}
+
+/* The entry in a list that is the same fragrance, preferring the same strength */
+export function sameIn(list, row) {
+  const k = keyOf(row[2], row[1]),
+    hits = list.filter((o) => o[0] === row[0] || keyOf(o[2], o[1]) === k);
+  return hits.find((o) => o[4] === row[4]) || hits[0] || lookalike(row, list);
+}
+
 async function main() {
   const args = process.argv.slice(2),
     only = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
-  const rows = JSON.parse(readFileSync(DATA, 'utf8')),
-    list = rows.map(fill);
-  for (const f of list) for (const n of new Set(ALL(f))) DF.set(n, (DF.get(n) || 0) + 1);
-  const have = new Set(list.map((f) => keyOf(f.house, f.name))),
-    ids = new Set(rows.map((r) => r[0]));
+  for (const f of readAll().map(fill)) for (const n of new Set(ALL(f))) DF.set(n, (DF.get(n) || 0) + 1);
+  const group = (rows) => Map.groupBy(rows, (r) => slug(r[2]));
+  const open = readOpen(),
+    byId = new Map(open.map((e) => [e.id, e])),
+    unchecked = new Set(readUnchecked().map((e) => e.id)),
+    ours = group(open.map(fromEntry)),
+    tenml = group([...readTenml(), ...readUnchecked().map(fromEntry)]);
+  const shops = JSON.parse(readFileSync(SHOPS, 'utf8')).filter((s) => !only || s.brand === only);
+  const catalogues = await readShops(shops);
   const added = [];
-  for (const shop of JSON.parse(readFileSync(SHOPS, 'utf8'))) {
-    if (only && shop.brand !== only) continue;
-    try {
-      const before = added.length,
-        why = {},
-        found = [],
-        mixed = [],
-        copies = [];
-      const products = await catalogue(shop),
-        perfumes = products.filter((p) => toRow(p, shop, DF).row);
-      for (const p of products) {
-        const { row, skip } = toRow(p, shop, DF);
-        if (row && !have.has(keyOf(row[2], row[1])) && isMixedBox(p, perfumes)) mixed.push(row[1]);
-        else if (row) found.push(row);
-        else why[skip] = (why[skip] || 0) + 1;
+  let fresh = 0;
+  shops.forEach((shop, i) => {
+    const products = catalogues[i];
+    if (products instanceof Error) return console.log(`\n${shop.brand}: ${products.message}`);
+    const key = slug(shop.brand),
+      mine = ours.get(key) || [],
+      theirs = tenml.get(key) || [],
+      why = {},
+      unsure = [],
+      found = [],
+      mixed = [],
+      copies = [],
+      lines = [];
+    const perfumes = products.filter((p) => toRow(p, shop, DF).row);
+    for (const p of products) {
+      const { row, skip, name } = toRow(p, shop, DF);
+      if (row && !sameIn([...mine, ...theirs], row) && isMixedBox(p, perfumes)) mixed.push(row[1]);
+      else if (row) found.push(row);
+      else {
+        why[skip] = (why[skip] || 0) + 1;
+        if (name) unsure.push(name);
       }
-      for (const row of merge(dropSharedEnding(found))) {
-        if (have.has(keyOf(row[2], row[1])) || ids.has(row[0])) {
-          why['already in the list'] = (why['already in the list'] || 0) + 1;
-          continue;
-        }
-        const twin = lookalike(row, [...rows, ...added]);
-        if (twin) {
-          copies.push(`${row[1]} (looks like ${twin[1]})`);
-          continue;
-        }
-        have.add(keyOf(row[2], row[1]));
-        ids.add(row[0]);
-        added.push(row);
-      }
-      console.log(`\n${shop.brand}: ${added.length - before} new`);
-      for (const [reason, n] of Object.entries(why)) console.log(`  skipped ${n}: ${reason}`);
-      if (mixed.length) console.log(`  left out, seems to be a mixed box: ${mixed.join(', ')}`);
-      if (copies.length) console.log(`  left out, probably already in the list: ${copies.join(', ')}`);
-      for (const r of added.slice(before))
-        console.log(
-          `  + ${r[1]} (${r[4]}): ${[r[9], r[10], r[11]]
-            .map((l) => l.join(', '))
-            .filter(Boolean)
-            .join(' / ')}`,
-        );
-    } catch (e) {
-      console.log(`\n${shop.brand}: ${e.message}`);
     }
-  }
-  console.log(`\n${added.length} to add`);
+    for (const row of merge(dropSharedEnding(found))) {
+      const listed = sameIn(mine, row);
+      if (listed) {
+        if (keyOf(listed[2], listed[1]) === keyOf(row[2], row[1]) || listed[0] === row[0])
+          why['already in the open list'] = (why['already in the open list'] || 0) + 1;
+        else copies.push(`${row[1]} (looks like ${listed[1]})`);
+        continue;
+      }
+      // Same fragrance as one of 10ML's: keep its id, so a rating saved under it still works
+      const known = sameIn(theirs, row);
+      if (known && !byId.has(known[0])) row[0] = known[0];
+      if (byId.has(row[0])) continue;
+      const e = toEntry(row);
+      byId.set(e.id, e);
+      added.push(e);
+      mine.push(row);
+      if (!known) fresh++;
+      lines.push(
+        `  ${known ? '=' : '+'} ${e.name} (${e.strength || '?'}): ${[e.top, e.middle, e.base, e.notes]
+          .filter(Boolean)
+          .map((l) => l.join(', '))
+          .join(' / ')}`,
+      );
+    }
+    console.log(`\n${shop.brand}: ${lines.length} to add`);
+    for (const [reason, n] of Object.entries(why)) console.log(`  skipped ${n}: ${reason}`);
+    if (unsure.length) console.log(`  strength not stated: ${unsure.slice(0, 12).join(', ')}`);
+    if (mixed.length) console.log(`  left out, seems to be a mixed box: ${mixed.join(', ')}`);
+    if (copies.length) console.log(`  left out, probably already in the list: ${copies.join(', ')}`);
+    if (lines.length) console.log(lines.join('\n'));
+  });
+  console.log(`\n${added.length} to add: ${fresh} new to the app (+), ${added.length - fresh} it had from elsewhere (=)`);
   if (args.includes('--write') && added.length) {
-    writeFileSync(DATA, '[\n' + [...added, ...rows].map((r) => JSON.stringify(r)).join(',\n') + '\n]');
-    console.log('Saved to data/perfumes.json. Look over the notes before you publish them.');
+    saveOpen([...byId.values()]);
+    removeUnchecked(new Set(added.map((e) => e.id).filter((id) => unchecked.has(id))));
+    console.log('Saved to data/open. Look over the notes before you publish them.');
   }
 }
 

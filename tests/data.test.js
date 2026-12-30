@@ -3,10 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fold } from '../js/scents.js';
+import { readAll, readOpen, readTenml, readUnchecked, toCsv } from '../tools/open-list.js';
 import { PACKAGING } from '../tools/add_from_shops.js';
+import { BLOCKED } from '../tools/from_submission.js';
 
-const rows = JSON.parse(readFileSync(new URL('../data/perfumes.json', import.meta.url)));
-const added = rows.filter((r) => r[15] === 'shop');
+const rows = readAll();
+const added = rows.filter((r) => r[15]);
 const repeated = (keys) => [...new Set(keys.filter((k, i) => keys.indexOf(k) !== i))];
 
 test('no fragrance is listed twice', () => {
@@ -16,7 +18,7 @@ test('no fragrance is listed twice', () => {
     const k = fold(`${r[2]} ${r[1]} ${r[4]}`).replace(/[^a-z0-9]+/g, ' ');
     taken.set(k, [...(taken.get(k) || []), r]);
   }
-  const twice = [...taken.values()].filter((g) => g.length > 1 && g.some((r) => r[15] === 'shop'));
+  const twice = [...taken.values()].filter((g) => g.length > 1 && g.some((r) => r[15]));
   assert.deepEqual(
     twice.map((g) => g[0][2] + ': ' + g[0][1]),
     [],
@@ -39,4 +41,21 @@ test('added fragrances have notes and no label ingredients', () => {
     bad.map((r) => r[1]),
     [],
   );
+});
+
+test('every open entry says where it came from', () => {
+  const open = readOpen();
+  assert.deepEqual(open.filter((e) => !/^https:\/\/[^\s"<>]+$/.test(e.source || '')).map((e) => e.id), []);
+  assert.deepEqual(open.filter((e) => BLOCKED.test(new URL(e.source).hostname)).map((e) => e.id), []);
+  assert.deepEqual(repeated(open.map((e) => e.id)), []);
+});
+
+test('the lists stay apart: 10ML rows carry no source of ours, and nothing is both open and unchecked', () => {
+  assert.ok(readTenml().every((r) => r.length < 16));
+  const open = new Set(readOpen().map((e) => e.id));
+  assert.deepEqual(readUnchecked().filter((e) => open.has(e.id)).map((e) => e.id), []);
+});
+
+test('the spreadsheet matches the open list', () => {
+  assert.equal(readFileSync(new URL('../data/open/fragrances.csv', import.meta.url), 'utf8'), toCsv(readOpen()));
 });

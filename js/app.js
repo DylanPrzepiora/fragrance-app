@@ -1,6 +1,7 @@
 /* Screens, saving and events */
 import { A, CODES, DF, ALL, parse, types, fill, fold, prep, readNotes } from './scents.js';
 import { TAGS, vec, learn } from './taste.js';
+import { loadList } from './list.js';
 import { loadAll, save } from './store.js';
 let BASE = [],
   IDX = new Map();
@@ -454,6 +455,18 @@ const X =
 const findNotes = () =>
   'https://www.google.com/search?q=' +
   encodeURIComponent(`${form.house} ${form.name} fragrance top middle base notes`.trim());
+/* Opens the submission form on GitHub with what the person already typed */
+const submitUrl = (f) =>
+  'https://github.com/DylanPrzepiora/fragrance-app/issues/new?' +
+  new URLSearchParams({
+    template: 'fragrance.yml',
+    title: `Add: ${f.house} ${f.name}`,
+    brand: f.house,
+    name: f.name,
+    ...(f.top?.length || f.base?.length
+      ? { top: (f.top || []).join(', '), middle: (f.mid || []).join(', '), base: (f.base || []).join(', ') }
+      : { notes: (f.mid || []).join(', ') }),
+  });
 const got = (n, any) =>
   any
     ? `<p class="s">Found ${any} note${any > 1 ? 's' : ''}. Fix the text above if something is wrong.</p>${pyramid(n)}`
@@ -559,7 +572,7 @@ ${
 }
 ${pyramid(f)}
 <h3>How long it lasts</h3><p>${ls != null ? `About ${dur(ls * 36e5)} on your skin. ` : ''}${f.lon ? `10ML's editors give it ${f.lon} out of 5 for how long it lasts and ${f.pro} out of 5 for how far it carries.` : ls != null ? '' : "Everyone's skin is different, so time it on yours."}</p><button class="btn" style="width:100%" data-act="test" ${on ? 'disabled' : ''}>${on ? 'Test running' : 'Time it on my skin'}</button>
-<p class="s">${f.custom && !f.src ? 'Added by you' : f.rough ? 'Approximate entry' : f.from === 'shop' ? 'Notes from the brand, a shop or a review' : CREDIT}</p>${f.custom ? `<button class="btn" data-act="del">${sure2 === f.id ? 'Tap again to delete' : 'Delete this fragrance'}</button>` : ''}${r ? '<button class="btn" data-act="unrate">Remove from my shelf</button>' : ''}</div>${saveBar(r)}`;
+<p class="s">${f.custom && !f.src ? 'Added by you' : f.rough ? 'Approximate entry' : /^https:/.test(f.from || '') ? `Notes from <a target="_blank" rel="noopener" href="${esc(f.from)}">${esc(new URL(f.from).hostname.replace(/^www\./, ''))}</a>` : f.from ? 'Notes from the brand, a shop or a review' : CREDIT}</p>${f.custom && !f.src ? `<p><a target="_blank" rel="noopener" href="${esc(submitUrl(f))}">Submit it for everyone</a> <span class="s">Needs a free GitHub account.</span></p>` : ''}${f.custom ? `<button class="btn" data-act="del">${sure2 === f.id ? 'Tap again to delete' : 'Delete this fragrance'}</button>` : ''}${r ? '<button class="btn" data-act="unrate">Remove from my shelf</button>' : ''}</div>${saveBar(r)}`;
   }
   d.innerHTML = h;
   d.dataset.id = open;
@@ -792,9 +805,7 @@ setInterval(
 );
 const KNOWN = new Set();
 async function data() {
-  const r = await fetch('data/perfumes.json');
-  if (!r.ok) throw 0;
-  const a = (await r.json()).map((x) => {
+  const a = (await loadList()).map((x) => {
     if (x[14]) KNOWN.add(x[14]);
     return fill(x);
   });

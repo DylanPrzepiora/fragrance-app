@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { ALL, DF, fill, readNotes, types } from '../js/scents.js';
+import { readAll } from '../tools/open-list.js';
 import { learn } from '../js/taste.js';
 
-const rows = JSON.parse(readFileSync(new URL('../data/perfumes.json', import.meta.url)));
+const rows = readAll();
 const list = rows.map(fill);
 for (const f of list) for (const note of new Set(ALL(f))) DF.set(note, (DF.get(note) || 0) + 1);
 const find = (house, name) => {

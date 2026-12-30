@@ -1,0 +1,75 @@
+name: Submit a fragrance
+description: Add a fragrance to the free, open list. It takes about two minutes.
+title: 'Add: '
+body:
+  - type: markdown
+    attributes:
+      value: Fill in what you know. A bot checks it, then a person looks it over before it goes in.
+  - type: input
+    id: brand
+    attributes:
+      label: Brand
+      placeholder: Tom Ford
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: Oud Wood
+    validations:
+      required: true
+  - type: dropdown
+    id: strength
+    attributes:
+      label: Strength
+      description: It is usually printed on the bottle.
+      options: [Not sure, EDP, EDT, EDC, Parfum, Extrait, Body Mist]
+      default: 0
+  - type: dropdown
+    id: for
+    attributes:
+      label: Made for
+      options: [Not sure, Everyone, Women, Men]
+      default: 0
+  - type: input
+    id: year
+    attributes:
+      label: Year
+      description: The year it came out, if you know it.
+  - type: input
+    id: top
+    attributes:
+      label: Top notes
+      description: Put a comma between each note.
+      placeholder: bergamot, pink pepper
+  - type: input
+    id: middle
+    attributes:
+      label: Middle notes
+      placeholder: rose, jasmine
+  - type: input
+    id: base
+    attributes:
+      label: Base notes
+      placeholder: vanilla, musk
+  - type: input
+    id: notes
+    attributes:
+      label: Notes, if the source does not split them
+      description: Use this only if there is no top, middle and base.
+  - type: input
+    id: source
+    attributes:
+      label: Where the notes come from
+      description: A link to the brand's page, a shop or a review. Fragrantica, Parfumo, Basenotes and other databases can't be used, because their terms don't allow copying.
+      placeholder: https://
+    validations:
+      required: true
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Before you send it
+      options:
+        - label: I read the notes at that link, and I agree to share this entry under the Open Database License.
+          required: true

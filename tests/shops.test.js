@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { ALL, DF, fill } from '../js/scents.js';
+import { readAll } from '../tools/open-list.js';
 import { dropSharedEnding, isMixedBox, lookalike, merge, toRow } from '../tools/add_from_shops.js';
 
-const rows = JSON.parse(readFileSync(new URL('../data/perfumes.json', import.meta.url)));
+const rows = readAll();
 for (const f of rows.map(fill)) for (const n of new Set(ALL(f))) DF.set(n, (DF.get(n) || 0) + 1);
 const shop = { brand: 'Test House', type: 'niche' };
 const product = (title, body_html, product_type = '') => ({ title, body_html, product_type });
@@ -101,6 +101,7 @@ test('names are cleaned up', () => {
   assert.equal(name('Test House Tiger Deluxe Bottle'), 'Tiger');
   assert.equal(name('Tiger Eau de Parfum Spray'), 'Tiger');
   assert.equal(name('Sea Spray'), 'Sea Spray');
+  assert.equal(name('Dead Dinosaur - Gasoline Fragrance'), 'Dead Dinosaur');
   assert.equal(name('Message in a Bottle'), 'Message in a Bottle');
 });
 

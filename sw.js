@@ -1,6 +1,6 @@
 // Lets the app open offline. It checks for a newer version whenever you are online.
 // Change the name whenever a file is added, renamed or removed.
-const NAME = 'fragrances-v5';
+const NAME = 'fragrances-v6';
 const FILES = [
   './',
   'index.html',
@@ -9,7 +9,10 @@ const FILES = [
   'js/scents.js',
   'js/taste.js',
   'js/store.js',
-  'data/perfumes.json',
+  'js/list.js',
+  'data/10ml.json',
+  'data/open/fragrances.json',
+  'data/unchecked.json',
   'manifest.webmanifest',
   'assets/icon-180.png',
   'assets/icon-192.png',
