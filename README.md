@@ -97,4 +97,4 @@ It runs every Monday and puts anything new on a branch to review. To run it now,
 | Code and bottle renders | [MIT](LICENSE) |
 | `data/open/` | [Open Database License 1.0](data/open/LICENSE). Its individual contents are under the [Database Contents License 1.0](https://opendatacommons.org/licenses/dbcl/1-0/) |
 | `data/10ml.json` | Not ours to license. It belongs to 10ML, under [their terms](https://mcp.10ml.com/terms) |
-| `data/unchecked.json` | Not licensed yet, because its sources still need checking |
+| `data/unchecked.json` | Empty right now. Holds any entry that is still waiting for a source, and isn't licensed |

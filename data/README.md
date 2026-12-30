@@ -6,7 +6,7 @@ The app reads all three files, but they come with different rights.
 | --- | --- | --- |
 | `open/fragrances.json`, `open/fragrances.csv` | Entries we collected ourselves. Each one links to its source. | Yes, under the [Open Database License](open/LICENSE) |
 | `10ml.json` | Data: [10ML Fragrance Index](https://10ml.com/perfume-api) | Only under [10ML's terms](https://mcp.10ml.com/terms). Our license doesn't cover it. |
-| `unchecked.json` | Older entries with no source link recorded. They move to the open list once someone finds one. | Not yet |
+| `unchecked.json` | Empty right now. Holds any entry still waiting for a source link, until someone finds one. | No |
 
 ## Fields in the open list
 
