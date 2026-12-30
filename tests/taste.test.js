@@ -58,9 +58,11 @@ test('guesses stay between 1 and 10 and start out unsure', () => {
 });
 
 test('pasted notes are sorted into top, middle and base', () => {
+  // A fixed set, so new entries in the list can't change the outcome
+  const known = new Set('bergamot,pink pepper,jasmine,rose,vetiver,white musk,vanilla'.split(','));
   const a = readNotes(
     'Top notes: Bergamot, Pink Pepper\nHeart notes: Jasmine and Rose\nBase: Vetiver, White Musk',
-    DF,
+    known,
   );
   assert.deepEqual(a, {
     top: ['bergamot', 'pink pepper'],
@@ -69,8 +71,8 @@ test('pasted notes are sorted into top, middle and base', () => {
   });
   const b = readNotes(
     'Opens with sparkling bergamot, then a heart of jasmine over warm vanilla you will love.',
-    DF,
+    known,
   );
-  assert.deepEqual([...b.top, ...b.mid, ...b.base].map((n) => n.replace('warm ', '')).sort(), ['bergamot', 'jasmine', 'vanilla']);
-  assert.deepEqual(readNotes('Free shipping on orders over $50', DF), { top: [], mid: [], base: [] });
+  assert.deepEqual([...b.top, ...b.mid, ...b.base].sort(), ['bergamot', 'jasmine', 'vanilla']);
+  assert.deepEqual(readNotes('Free shipping on orders over $50', known), { top: [], mid: [], base: [] });
 });
