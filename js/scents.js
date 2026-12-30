@@ -117,6 +117,25 @@ const fill = (a) => {
     from,
   });
 };
+/* The open list uses named fields. The app uses rows. */
+const fromEntry = (e) => [
+  e.id,
+  e.name,
+  e.brand,
+  e.year || 0,
+  e.strength || '',
+  (e.for || 'unisex')[0],
+  e.type || '',
+  e.popular ? 1 : 0,
+  e.style || [],
+  e.top || [],
+  e.middle || e.notes || [],
+  e.base || [],
+  0,
+  0,
+  undefined,
+  e.source || 'shop',
+];
 const fold = (t) =>
   t
     .normalize('NFD')
@@ -183,4 +202,4 @@ function readNotes(pasted, known) {
   return out;
 }
 
-export { readNotes, A, CODES, DF, ALL, parse, types, fill, fold, prep };
+export { readNotes, A, CODES, DF, ALL, parse, types, fill, fold, fromEntry, prep };

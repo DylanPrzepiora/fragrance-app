@@ -1,0 +1,72 @@
+name: Fragrance submissions
+on:
+  issues:
+    types: [opened, edited, labeled]
+permissions:
+  contents: read
+concurrency: submissions
+jobs:
+  check:
+    if: github.event.action != 'labeled' && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Where the notes come from')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check it
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: node tools/from_submission.js > reply.md
+      - name: Reply
+        run: |
+          gh label create approved --color 2DA44E --description 'Add this fragrance to the open list' 2>/dev/null || true
+          # A changed submission has to be approved again
+          gh issue edit "$NUMBER" --remove-label approved 2>/dev/null || true
+          gh issue comment "$NUMBER" --body-file reply.md --edit-last --create-if-none
+
+  add:
+    # Only people with access to this repository can add labels
+    if: github.event.action == 'labeled' && github.event.label.name == 'approved' && github.event.issue.state == 'open' && contains(github.event.issue.body, '### Where the notes come from')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add it
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          if ! node tools/from_submission.js --write > ../reply.md; then
+            gh issue edit "$NUMBER" --remove-label approved
+            gh issue comment "$NUMBER" --body-file ../reply.md
+            exit 1
+          fi
+          npm test
+      - name: Save it
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git commit -m "Add a submitted fragrance (#$NUMBER)"
+          git push
+          gh api -X POST "repos/$GH_REPO/pages/builds" >/dev/null 2>&1 || true # update the live app
+          gh issue close "$NUMBER" --comment "$(cat ../reply.md)"

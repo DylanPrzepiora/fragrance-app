@@ -58,16 +58,27 @@ npm test    # checks the data and the matching model (needs Node 22 or later)
 | `index.html`, `css/`, `js/app.js` | The screens |
 | `js/scents.js`, `js/taste.js` | Scent types and the matching model |
 | `js/store.js` | Where ratings are saved |
-| `data/perfumes.json` | The fragrance list |
+| `data/` | The fragrance lists. [Which is which](data/README.md) |
 | `assets/` | Bottles and icons |
 | `sw.js` | Offline support |
-| `tools/update_perfumes.py` | Refreshes the fragrance list from 10ML |
+| `tools/update_perfumes.py` | Refreshes 10ML's list |
 | `tools/add_from_shops.js` | Finds missing fragrances in brands' own shops |
+| `tools/from_submission.js` | Checks and adds submitted fragrances |
 | `tools/render_bottles.py` | Renders the bottles in Blender |
+
+## The open list
+
+[`data/open/`](data/open) is a free fragrance list that anyone can use, including in paid products. It comes as [JSON](data/open/fragrances.json) and as a [spreadsheet](data/open/fragrances.csv). Every entry links to the page its notes came from.
+
+It is under the [Open Database License](data/open/LICENSE). Say where you got it, and if you publish an improved version of the list, share that under the same license.
+
+**[Submit a fragrance](https://github.com/DylanPrzepiora/fragrance-app/issues/new?template=fragrance.yml).** It takes a free GitHub account and about two minutes. A bot checks it, then a person looks it over.
+
+Maintainers: open the source link, compare the notes, then add the `approved` label. The entry is added and the submission closes by itself.
 
 ## Growing the list
 
-`tools/add_from_shops.js` reads the public catalogues of the brands in [`tools/shops.json`](tools/shops.json). It skips candles, sets and samples, leaves out shops whose robots.txt says no, and keeps only facts such as the name and notes.
+`tools/add_from_shops.js` reads the public catalogues of the brands in [`tools/shops.json`](tools/shops.json). It skips candles, sets and samples, leaves out shops whose robots.txt says no, and keeps only facts such as the name and notes, with a link to the page. It adds a perfume we only had from 10ML too, so the open list has its own copy.
 
 It also leaves out renamed copies of fragrances already in the list, extra words about the bottle, and mixed boxes. The run summary names everything it left out this way.
 
@@ -75,10 +86,15 @@ It runs every Monday and puts anything new on a branch to review. To run it now,
 
 ## Credits
 
-- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. About 470 entries 10ML lacks were added from brands, shops and reviews.
+- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. The rest were added from brands, shops and reviews.
 - The six bottle designs are original 3D renders. They don't show the real bottles.
 - Fragrance and brand names belong to their owners. This project isn't connected to any of them.
 
 ## License
 
-The code and bottle renders are under the [MIT License](LICENSE). The fragrance data in `data/perfumes.json` is not: it comes from the 10ML Fragrance Index and stays under [their terms](https://mcp.10ml.com/terms).
+| Part | License |
+| --- | --- |
+| Code and bottle renders | [MIT](LICENSE) |
+| `data/open/` | [Open Database License 1.0](data/open/LICENSE). Its individual contents are under the [Database Contents License 1.0](https://opendatacommons.org/licenses/dbcl/1-0/) |
+| `data/10ml.json` | Not ours to license. It belongs to 10ML, under [their terms](https://mcp.10ml.com/terms) |
+| `data/unchecked.json` | Not licensed yet, because its sources still need checking |

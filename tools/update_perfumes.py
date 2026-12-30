@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh data/perfumes.json from the 10ML Fragrance Index.
+"""Refresh data/10ml.json from the 10ML Fragrance Index.
 
-Fragrances added by hand (those 10ML does not have) are kept, and so are the ids
-that saved ratings point to. Takes about 6 minutes, because it goes slowly on purpose.
+Fragrances 10ML has since dropped are kept, and so are the ids that saved ratings point to.
+Our own entries are in other files and are not touched. Takes about 6 minutes, because it goes slowly on purpose.
 
     python3 tools/update_perfumes.py                  # fetch from 10ML
     python3 tools/update_perfumes.py --save raw.jsonl # also keep the raw answers
@@ -20,10 +20,10 @@ import urllib.request
 from pathlib import Path
 
 API = "https://mcp.10ml.com/api/v1/"
-DATA = Path(__file__).resolve().parent.parent / "data" / "perfumes.json"
+DATA = Path(__file__).resolve().parent.parent / "data" / "10ml.json"
 PAUSE = 0.9  # seconds between requests
 
-# Column order in perfumes.json. SOURCE_ID is only there when it differs from ID.
+# Column order in 10ml.json. SOURCE_ID is only there when it differs from ID.
 (
     ID,
     NAME,
