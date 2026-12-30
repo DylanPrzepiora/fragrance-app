@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fragrances</title>
+    <meta
+      name="description"
+      content="Rate fragrances you know and get matches for your taste, with full notes for about 6,000 perfumes and colognes."
+    />
+    <link rel="stylesheet" href="css/app.css" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/icon-180.png" />
+    <link rel="icon" href="assets/icon-192.png" />
+    <meta name="apple-mobile-web-app-title" content="Fragrances" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#180b12" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap"
+    />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Fragrances</h1>
+      <p class="s" id="wait">Loading your ratings.</p>
+    </main>
+    <nav aria-label="Main">
+      <div id="nav">
+        <button data-tab="you">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9 6V3h6v3M8 6h8M7 9.5C5.8 10.3 5 11.500 5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6c0-1.500-.8-2.700-2-3.500V6H7zM5 14.500h14"
+            /></svg
+          >For you
+        </button>
+        <button data-tab="find">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.500" cy="10.500" r="6.500" />
+            <path d="m15.500 15.500 5 5" /></svg
+          >Search
+        </button>
+        <button data-tab="shelf">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 20h18M3 11h18M6 11V5h4v6M14 11V7h4v4M6 20v-5h4v5M14 20v-6h4v6" /></svg
+          >My shelf
+        </button>
+        <button data-tab="taste">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+            <circle cx="15" cy="7" r="2" />
+            <circle cx="9" cy="17" r="2" /></svg
+          >My taste
+        </button>
+      </div>
+    </nav>
+    <dialog id="dlg" aria-label="Fragrance details"></dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
