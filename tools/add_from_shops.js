@@ -9,7 +9,8 @@
      node tools/add_from_shops.js --write    # add them to data/perfumes.json
      node tools/add_from_shops.js --only "Phlur"
 
-   To cover another brand, add its own shop to tools/shops.json. */
+   To cover another brand, add its own shop to tools/shops.json. If the shop does not say
+   how strong its perfumes are, give it a "strength" there, such as "EDP". */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { ALL, DF, fill, fold, readNotes } from '../js/scents.js';
@@ -20,7 +21,7 @@ const AGENT = 'fragrance-app (+https://github.com/DylanPrzepiora/fragrance-app)'
 const PAUSE = 1500; // between requests to the same shop
 
 const NOT_PERFUME =
-  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cream|body cream|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax/i;
+  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cream|body cream|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
 const STRENGTHS = [
   [/extrait/i, 'Extrait'],
   [/eau de parfum|\bedp\b/i, 'EDP'],
@@ -54,16 +55,53 @@ const sameAs = (brand, name) =>
 function cleanName(title, brand) {
   const simple = title
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
+    .replace(/\s+(\||with )\s*.*$/i, ' ') // "Mango Hour | Viral Vanilla", "002 with neroli and jasmine"
+    .replace(/[\s-]+EN\s*$/, ' ')
     .replace(/extrait( de parfum)?|eau de (parfum|toilette|cologne)|\bed[ptc]\b/gi, ' ')
     .replace(/\b\d+(\.\d+)?\s?(ml|oz|fl\.? ?oz)\b\.?/gi, ' ')
     .replace(new RegExp(`^\\s*${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( perfumes?)?\\b`, 'i'), ' ')
-    .replace(/\bperfume\s*$/i, ' ')
+    .replace(/(?<!\bthe\s)\bperfume\s*$/i, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s\-–—|:,]+|[\s\-–—|:,]+$/g, '');
   // Titles in capitals become normal words
   return simple === simple.toUpperCase() && /[A-Z]{4}/.test(simple)
     ? simple.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase())
     : simple;
+}
+
+/* Words that describe a scent rather than name something you can smell in it */
+const VAGUE = new Set(
+  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,date'.split(
+    ',',
+  ),
+);
+
+/* Drop vague words, and anything after the start of an ingredient list */
+export function tidy(row) {
+  const out = [...row];
+  for (const i of [9, 10, 11]) {
+    const end = row[i].findIndex((n) => /^aqua\b/.test(n));
+    out[i] = (end < 0 ? row[i] : row[i].slice(0, end)).filter((n) => !VAGUE.has(n));
+  }
+  return out;
+}
+const count = (row) => row[9].length + row[10].length + row[11].length;
+
+/* Shops list one scent several times: sizes, old names, translations. Keep the best name and the fullest notes. */
+const keyOf = (brand, name) =>
+  /^\d{3}\b/.test(name) ? slug(`${brand} ${name.slice(0, 3)}`) : sameAs(brand, name);
+const nameRank = (name) => (/^\d{3}$/.test(name) ? 2 : /,/.test(name) ? 1 : 0);
+export function merge(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const k = keyOf(row[2], row[1]);
+    groups.set(k, [...(groups.get(k) || []), row]);
+  }
+  return [...groups.values()].map((g) => {
+    const named = [...g].sort((a, b) => nameRank(a[1]) - nameRank(b[1]) || count(b) - count(a))[0],
+      full = count(named) >= 4 ? named : [...g].sort((a, b) => count(b) - count(a))[0];
+    return [...named.slice(0, 9), ...full.slice(9, 12), ...named.slice(12)];
+  });
 }
 
 /* One shop product to one row of perfumes.json, or a reason it was skipped */
@@ -75,28 +113,27 @@ export function toRow(product, shop, known) {
   const text = plain(product.body_html || '');
   const strength =
     STRENGTHS.find(([r]) => r.test(`${title} ${product.product_type || ''}`)) ||
-    STRENGTHS.find(([r]) => r.test(text));
+    STRENGTHS.find(([r]) => r.test(text)) ||
+    (shop.strength ? [null, shop.strength] : null);
   if (!strength) return { skip: 'not clearly a perfume' };
   const { top, mid, base } = readNotes(text, known);
-  if (top.length + mid.length + base.length < 3) return { skip: 'fewer than 3 notes found' };
-  return {
-    row: [
-      slug(`${shop.brand} ${name}`),
-      name,
-      shop.brand,
-      0,
-      strength[1],
-      'u',
-      shop.type || 'niche',
-      0,
-      [],
-      top,
-      mid,
-      base,
-      0,
-      0,
-    ],
-  };
+  const row = tidy([
+    slug(`${shop.brand} ${name}`),
+    name,
+    shop.brand,
+    0,
+    strength[1],
+    'u',
+    shop.type || 'niche',
+    0,
+    [],
+    top,
+    mid,
+    base,
+    0,
+    0,
+  ]);
+  return count(row) < 3 ? { skip: 'fewer than 3 notes found' } : { row };
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -153,23 +190,26 @@ async function main() {
   const rows = JSON.parse(readFileSync(DATA, 'utf8')),
     list = rows.map(fill);
   for (const f of list) for (const n of new Set(ALL(f))) DF.set(n, (DF.get(n) || 0) + 1);
-  const have = new Set(list.map((f) => sameAs(f.house, f.name))),
+  const have = new Set(list.map((f) => keyOf(f.house, f.name))),
     ids = new Set(rows.map((r) => r[0]));
   const added = [];
   for (const shop of JSON.parse(readFileSync(SHOPS, 'utf8'))) {
     if (only && shop.brand !== only) continue;
     try {
       const before = added.length,
-        why = {};
+        why = {},
+        found = [];
       for (const p of await catalogue(shop)) {
         const { row, skip } = toRow(p, shop, DF);
-        const reason =
-          skip || (have.has(sameAs(row[2], row[1])) || ids.has(row[0]) ? 'already in the list' : '');
-        if (reason) {
-          why[reason] = (why[reason] || 0) + 1;
+        if (row) found.push(row);
+        else why[skip] = (why[skip] || 0) + 1;
+      }
+      for (const row of merge(found)) {
+        if (have.has(keyOf(row[2], row[1])) || ids.has(row[0])) {
+          why['already in the list'] = (why['already in the list'] || 0) + 1;
           continue;
         }
-        have.add(sameAs(row[2], row[1]));
+        have.add(keyOf(row[2], row[1]));
         ids.add(row[0]);
         added.push(row);
       }

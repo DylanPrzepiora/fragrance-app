@@ -158,7 +158,12 @@ const clean = (t) =>
     .replace(/[®™*•·]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-function readNotes(text, known) {
+/* Where the legal ingredient list starts. Those are chemicals and carriers, not notes. */
+const LABEL =
+  /\bingredients?\b(?=[^.]{0,90}\b(?:alcohol|aqua|parfum)\b)|\b(?:sugar ?cane |sd )?alcohol\b|\baqua\b/i;
+function readNotes(pasted, known) {
+  const stop = pasted.search(LABEL),
+    text = stop < 0 ? pasted : pasted.slice(0, stop);
   const out = { top: [], mid: [], base: [] },
     seen = new Set();
   const add = (slot, note) => {

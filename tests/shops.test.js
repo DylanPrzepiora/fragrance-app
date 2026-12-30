@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ALL, DF, fill } from '../js/scents.js';
-import { toRow } from '../tools/add_from_shops.js';
+import { merge, toRow } from '../tools/add_from_shops.js';
 
 const rows = JSON.parse(readFileSync(new URL('../data/perfumes.json', import.meta.url)));
 for (const f of rows.map(fill)) for (const n of new Set(ALL(f))) DF.set(n, (DF.get(n) || 0) + 1);
@@ -50,4 +50,52 @@ test('candles, sets, samples and vague listings are skipped', () => {
     toRow(product('Night Garden', '<p>A story.</p>', 'Eau de Parfum'), shop, DF).skip,
     'fewer than 3 notes found',
   );
+});
+
+test('label ingredients and vague words are left out', () => {
+  const { row } = toRow(
+    product(
+      'Moon',
+      '<p>Top: Bergamot, Fresh, Lemon</p><p>Base: Vanilla, Musk</p><p>Ingredients: Alcohol Denat., Parfum, Aqua (Water), Coumarin, Citral</p>',
+      'Eau de Parfum',
+    ),
+    shop,
+    DF,
+  );
+  assert.deepEqual(row.slice(9, 12), [['bergamot', 'lemon'], [], ['vanilla', 'musk']]);
+});
+
+test('one scent listed several ways is kept once', () => {
+  const r = (name, notes) => [
+    'id-' + name,
+    name,
+    'Test House',
+    0,
+    'EDP',
+    'u',
+    'niche',
+    0,
+    [],
+    notes,
+    [],
+    [],
+    0,
+    0,
+  ];
+  const out = merge([
+    r('602', ['pepper', 'cedar', 'musk', 'neroli']),
+    r('602 pepper, cedar', ['pepper', 'cedar', 'musk']),
+    r('602 Bois Sombre', ['pepper', 'cedar', 'incense']),
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0][1], '602 Bois Sombre');
+  assert.equal(out[0][9].length, 4);
+});
+
+test('names are cleaned up', () => {
+  const name = (t) =>
+    toRow(product(t, '<p>Top: bergamot, lemon. Base: musk, cedar.</p>', 'Eau de Parfum'), shop, DF).row[1];
+  assert.equal(name('Mango Hour | Viral Vanilla'), 'Mango Hour');
+  assert.equal(name('Praise the Perfume'), 'Praise the Perfume');
+  assert.equal(name('Test House Glow 10ML'), 'Glow');
 });
