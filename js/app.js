@@ -326,6 +326,36 @@ ${
 };
 const CREDIT =
   'Data: <a target="_blank" rel="noopener" href="https://10ml.com/perfume-api">10ML Fragrance Index</a>';
+/* Short names people type for brands */
+const NICK = {
+  lv: 'louis vuitton',
+  ysl: 'yves saint laurent',
+  mfk: 'maison francis kurkdjian',
+  jpg: 'jean paul gaultier',
+  pdm: 'parfums de marly',
+  tf: 'tom ford',
+  ck: 'calvin klein',
+  'd&g': 'dolce gabbana',
+  dg: 'dolce gabbana',
+  bwfh: 'better world fragrance house',
+  drake: 'better world fragrance house',
+  adg: 'acqua di gio',
+  br540: 'baccarat rouge 540',
+  jhag: 'juliette has a gun',
+};
+/* Is a within a couple of typos of b? */
+function typo(a, b) {
+  const max = a.length > 6 ? 2 : a.length > 3 ? 1 : 0;
+  if (!max || Math.abs(a.length - b.length) > max) return false;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length] <= max;
+}
 function results() {
   const t = fold(q.trim()),
     all = cat();
@@ -340,12 +370,20 @@ function results() {
         .map((x) => x[0]);
     return `<div class="head"><h2>${A[typ][0]}</h2><button class="btn" data-typ="">All scents</button></div>${list(l)}`;
   }
-  const w = t.split(/\s+/),
+  const w = t.split(/\s+/).flatMap((x) => (NICK[x] || x).split(' ')),
     nm = [],
     nt = [];
   for (const f of all) {
     if (w.every((x) => f.key.includes(x))) nm.push(f);
     else if (nt.length < 400 && ALL(f).some((x) => fold(x).includes(t))) nt.push(f);
+  }
+  let close = false;
+  if (!nm.length && !nt.length) {
+    for (const f of all) {
+      const words = f.key.split(/[^\p{L}\p{N}&]+/u);
+      if (w.every((x) => words.some((y) => y.startsWith(x) || typo(x, y)))) nm.push(f);
+    }
+    close = nm.length > 0;
   }
   const so = (a, b) => (b.icon || 0) - (a.icon || 0) || a.name.length - b.name.length;
   nm.sort(so);
@@ -353,12 +391,13 @@ function results() {
   const hit = [...nm, ...nt],
     lv = live.filter((f) => w.every((x) => f.key.includes(x)) && !IDX.has(f.id) && !S[f.id]);
   return (
-    (hit.length ? list(hit.slice(0, 40)) : '') +
+    (close ? '<p class="s" style="margin-bottom:6px">No exact match. Did you mean one of these?</p>' : '') +
+    (hit.length ? list(hit.slice(0, 60)) : '') +
     (lv.length ? `<h2 style="margin:24px 0 4px">New at 10ML</h2>${list(lv)}` : '') +
     (!hit.length && !lv.length
       ? '<p class="note">Not in the list. It may be new, so add it with the notes from the brand\'s page.</p>'
-      : hit.length > 40
-        ? `<p class="s" style="margin-top:14px">Showing 40 of ${hit.length}. Type more to narrow it down.</p>`
+      : hit.length > 60
+        ? `<p class="s" style="margin-top:14px">Showing 60 of ${hit.length}. Type more to narrow it down.</p>`
         : '') +
     '<button class="btn" style="width:100%;margin-top:18px" data-act="add">Add a fragrance that\'s missing</button>'
   );

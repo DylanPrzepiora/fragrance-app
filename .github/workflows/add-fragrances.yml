@@ -1,0 +1,32 @@
+name: Find new fragrances
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays
+permissions:
+  contents: write
+concurrency: new-fragrances
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the brand shops
+        run: |
+          { echo '```'; node tools/add_from_shops.js --write; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: npm test
+      - name: Put new ones on a branch to review
+        run: |
+          if git diff --quiet; then
+            echo 'Nothing new this time.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B new-fragrances
+          git commit -am 'Add fragrances from brand shops'
+          git push --force origin new-fragrances
+          echo "[Review and merge them]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...new-fragrances?expand=1)" >> "$GITHUB_STEP_SUMMARY"
