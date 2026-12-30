@@ -171,11 +171,11 @@ function readNotes(pasted, known) {
     }
   };
   const label =
-    /\b(top|head|opening|middle|mid|heart|base|dry ?down)(?: ?notes?)?(?: (?:are|is|of|include|includes))?\s*[:\-–—]\s*|\b(top|head|middle|heart|base) notes?\b(?: (?:are|is|of|include|includes))?\s*/gi;
+    /\b(top|head|opening|middle|mid|heart|base|dry ?down)(?:\s*notes?)?(?: (?:are|is|of|include|includes))?\s*[:\-–—]\s*|\b(top|head|middle|heart|base) notes?\b(?: (?:are|is|of|include|includes))?\s*|^[ \t]*(top|head|middle|heart|base)[ \t]*$/gim;
   const slotOf = (w) => (/top|head|opening/i.test(w) ? 'top' : /base|dry/i.test(w) ? 'base' : 'mid');
   const marks = [...text.matchAll(label)],
     parts = marks.length
-      ? marks.map((m, i) => [slotOf(m[1] || m[2]), text.slice(m.index + m[0].length, marks[i + 1]?.index)])
+      ? marks.map((m, i) => [slotOf(m[1] || m[2] || m[3]), text.slice(m.index + m[0].length, marks[i + 1]?.index)])
       : [['mid', text]];
   for (const [slot, raw] of parts) {
     const bits = raw

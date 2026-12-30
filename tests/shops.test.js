@@ -28,17 +28,12 @@ test('a perfume with labelled notes becomes a row', () => {
   ]);
 });
 
-test('notes written as a sentence are found', () => {
-  const { row } = toRow(
-    product(
-      'Barbershop',
-      '<p>It opens on spearmint, lime and lavender, then turns to warm vanilla.</p>',
-      'Eau de Parfum',
-    ),
-    shop,
-    DF,
-  );
-  assert.ok(['lime', 'lavender', 'vanilla'].every((n) => [...row[9], ...row[10], ...row[11]].includes(n)));
+test('in a sentence, only a run of notes with commas counts', () => {
+  const story = '<p>It opens on spearmint, lime and lavender, then turns to warm vanilla.</p>';
+  const { row } = toRow(product('Barbershop', story, 'Eau de Parfum'), shop, DF);
+  assert.deepEqual(row[10], ['spearmint', 'lime', 'lavender']);
+  const walk = '<p>Walk past the old barbershop, where lavender and lime hang in the air and vanilla waits by the door.</p>';
+  assert.equal(toRow(product('Barbershop', walk, 'Eau de Parfum'), shop, DF).skip, 'fewer than 3 notes found');
 });
 
 test('candles, sets, samples and vague listings are skipped', () => {
@@ -101,6 +96,14 @@ test('names are cleaned up', () => {
   assert.equal(name('Test House Tiger Deluxe Bottle'), 'Tiger');
   assert.equal(name('Tiger Eau de Parfum Spray'), 'Tiger');
   assert.equal(name('Sea Spray'), 'Sea Spray');
+  assert.equal(name('Sillage - Perfume for Men'), 'Sillage');
+  assert.equal(name('Aura for Men'), 'Aura for Men');
+  assert.equal(name('Go Mango - For Men & Women Eau de Parfum'), 'Go Mango');
+  assert.equal(name("Genesis' Extrait"), 'Genesis');
+  assert.equal(name('Dear Mx.'), 'Dear Mx.');
+  assert.equal(name('Velocity — Inspired by Another Perfume'), 'Velocity');
+  assert.equal(name('Oud Marquis FougÃ¨re Oud'), 'Oud Marquis Fougère Oud');
+  assert.equal(name('Chelsea Nights Limited Edition'), 'Chelsea Nights');
   assert.equal(name('Dead Dinosaur - Gasoline Fragrance'), 'Dead Dinosaur');
   assert.equal(name('Message in a Bottle'), 'Message in a Bottle');
 });
@@ -163,4 +166,29 @@ test('a box that lists several scents is left out', () => {
       range,
     ),
   );
+});
+
+test('notes come from a list, not from the story', () => {
+  const notes = (html) => {
+    const { row } = toRow(product('Grove Eau de Parfum', html), shop, DF);
+    return row && [row[9], row[10], row[11]];
+  };
+  assert.equal(notes('<p>Walk through cedar smoke with honey and tobacco on your skin, past roses and wet moss.</p>'), undefined);
+  assert.deepEqual(
+    notes('<p>A night of smoke and honey.</p><p>Notes: Agarwood (Oud), Tonka, Rose Absolute</p>'),
+    [[], ['oud', 'tonka bean', 'rose'], []],
+  );
+  assert.deepEqual(notes('<p>TOP</p><p>Notes: lime, basil</p><p>HEART</p><p>Notes: lily</p><p>BASE</p><p>Notes: vetiver</p>'), [
+    ['lime', 'basil'],
+    ['lily'],
+    ['vetiver'],
+  ]);
+  assert.deepEqual(notes('<ul><li>Lemon</li><li>Rose</li><li>Musk</li></ul>'), [[], ['lemon', 'rose', 'musk'], []]);
+});
+
+test('a broken note list is turned down', () => {
+  const skip = (html) => toRow(product('Grove Eau de Parfum', html), shop, DF).skip;
+  assert.match(skip('<p>Middle: rose, jasmine</p><p>Base: musk, cedar</p>'), /incomplete/);
+  assert.match(skip('<p>Top: rose, cedar</p><p>Base: bergamot, musk</p>'), /mixed up/);
+  assert.equal(skip('<p>Top: bergamot, rose</p><p>Base: musk, cedar</p>'), undefined);
 });
