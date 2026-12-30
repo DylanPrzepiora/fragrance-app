@@ -1,25 +1,30 @@
 [
   {
-    "brand": "Better World Fragrance House",
-    "url": "https://www.betterworldfragrancehouse.co",
-    "type": "celebrity"
+    "brand": "19-69",
+    "url": "https://nineteen-sixtynine.com",
+    "type": "indie"
   },
   {
-    "brand": "D.S. & Durga",
-    "url": "https://www.dsanddurga.com",
-    "type": "niche"
-  },
-  {
-    "brand": "Snif",
-    "url": "https://snif.co",
+    "brand": "27 87",
+    "url": "https://2787perfumes.com",
     "type": "indie",
     "strength": ""
   },
   {
-    "brand": "Zoologist",
-    "url": "https://www.zoologistperfumes.com",
-    "type": "niche",
-    "strength": "Extrait"
+    "brand": "Abel",
+    "url": "https://abelfragrance.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Afnan",
+    "url": "https://afnan.com",
+    "type": "middle-eastern"
+  },
+  {
+    "brand": "Ajmal",
+    "url": "https://us.ajmal.com",
+    "type": "middle-eastern",
+    "strength": ""
   },
   {
     "brand": "Akro",
@@ -28,14 +33,272 @@
     "strength": "EDP"
   },
   {
+    "brand": "Alexandria Fragrances",
+    "url": "https://alexandriafragrances.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Alkemia",
+    "url": "https://alkemiaperfumes.com",
+    "type": "indie",
+    "cutDash": true
+  },
+  {
+    "brand": "Amouage",
+    "url": "https://amouage.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Andrea Maack",
+    "url": "https://andreamaack.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Anka Kus",
+    "url": "https://ankakusparfum.com",
+    "type": "indie",
+    "cutDash": true
+  },
+  {
+    "brand": "Argos",
+    "url": "https://argosfragrances.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Armaf",
+    "url": "https://armafperfume.com",
+    "type": "middle-eastern"
+  },
+  {
+    "brand": "Arquiste",
+    "url": "https://arquiste.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Art de Parfum",
+    "url": "https://artdeparfum.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Atelier des Ors",
+    "url": "https://atelierdesors.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Atkinsons",
+    "url": "https://atkinsons1799.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Auphorie",
+    "url": "https://auphorie.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Bastille",
+    "url": "https://bastilleparfums.com",
+    "type": "indie"
+  },
+  {
+    "brand": "BDK Parfums",
+    "url": "https://bdkparfums.com",
+    "type": "niche"
+  },
+  {
+    "brand": "BeauFort London",
+    "url": "https://beaufortlondon.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Bel Rebel",
+    "url": "https://belrebel.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Berdoues",
+    "url": "https://berdoues.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Better World Fragrance House",
+    "url": "https://www.betterworldfragrancehouse.co",
+    "type": "celebrity"
+  },
+  {
+    "brand": "Bodha",
+    "url": "https://bodha.com",
+    "type": "indie"
+  },
+  {
     "brand": "Bon Parfumeur",
     "url": "https://bonparfumeur.com",
     "type": "niche"
   },
   {
+    "brand": "Bond No. 9",
+    "url": "https://bondno9.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Borntostandout",
+    "url": "https://borntostandout.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Boy Smells",
+    "url": "https://boysmells.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Brown Girl Jane",
+    "url": "https://browngirljane.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Bruno Acampora",
+    "url": "https://brunoacampora.com",
+    "type": "indie"
+  },
+  {
+    "brand": "By Rosie Jane",
+    "url": "https://byrosiejane.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Carner Barcelona",
+    "url": "https://carnerbarcelona.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Caron",
+    "url": "https://parfumscaron.com",
+    "type": "designer"
+  },
+  {
+    "brand": "Claus Porto",
+    "url": "https://clausporto.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Clean Reserve",
+    "url": "https://cleanbeauty.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Commodity",
+    "url": "https://commodityfragrances.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Cra-yon",
+    "url": "https://cra-yon.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Creed",
+    "url": "https://creedboutique.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Curionoir",
+    "url": "https://curionoir.com",
+    "type": "indie"
+  },
+  {
+    "brand": "D.S. & Durga",
+    "url": "https://www.dsanddurga.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Dame Perfumery",
+    "url": "https://dameperfumery.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Dasein",
+    "url": "https://daseinfragrance.com",
+    "type": "indie"
+  },
+  {
+    "brand": "DedCool",
+    "url": "https://dedcool.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Dossier",
+    "url": "https://www.dossier.co",
+    "type": "indie",
+    "strength": ""
+  },
+  {
     "brand": "Duke Cannon",
     "url": "https://dukecannon.com",
     "type": "designer"
+  },
+  {
+    "brand": "Eau d'Italie",
+    "url": "https://eauditalie.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Edeniste",
+    "url": "https://edeniste.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Eight & Bob",
+    "url": "https://eightandbob.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Electimuss",
+    "url": "https://electimuss.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Ellis Brooklyn",
+    "url": "https://ellisbrooklyn.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Elorea",
+    "url": "https://elorea.com",
+    "type": "indie"
+  },
+  {
+    "brand": "ERIS Parfums",
+    "url": "https://erisparfums.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Escentric Molecules",
+    "url": "https://escentric.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Essential Parfums",
+    "url": "https://essentialparfums.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Ex Nihilo",
+    "url": "https://ex-nihilo-paris.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Experimental Perfume Club",
+    "url": "https://experimentalperfumeclub.com",
+    "type": "indie",
+    "strength": ""
   },
   {
     "brand": "Floral Street",
@@ -46,9 +309,185 @@
     ]
   },
   {
+    "brand": "Floraïku",
+    "url": "https://floraiku.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Floris London",
+    "url": "https://florislondon.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Fragrance du Bois",
+    "url": "https://fragrancedubois.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Fragrance One",
+    "url": "https://fragrance.one",
+    "type": "indie"
+  },
+  {
+    "brand": "Frassai",
+    "url": "https://frassai.com",
+    "type": "indie"
+  },
+  {
+    "brand": "French Avenue",
+    "url": "https://frenchavenue.com",
+    "type": "middle-eastern",
+    "strength": "",
+    "vendor": "^french avenue"
+  },
+  {
+    "brand": "Fugazzi",
+    "url": "https://fugazzifragrances.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
     "brand": "Fulton & Roark",
     "url": "https://fultonandroark.com",
     "type": "niche"
+  },
+  {
+    "brand": "Fzotic",
+    "url": "https://fzotic.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Gallagher Fragrances",
+    "url": "https://gallagherfragrances.com",
+    "type": "indie",
+    "cutDash": true
+  },
+  {
+    "brand": "Gallivant",
+    "url": "https://gallivant-perfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Gather Perfume",
+    "url": "https://gatherperfume.com",
+    "type": "indie",
+    "cutDash": true
+  },
+  {
+    "brand": "Ghawali",
+    "url": "https://ghawali.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Giardini di Toscana",
+    "url": "https://giardiniditoscana.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Gisada",
+    "url": "https://gisada.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Goldfield & Banks",
+    "url": "https://goldfieldandbanks.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Henry Rose",
+    "url": "https://henryrose.com",
+    "type": "celebrity"
+  },
+  {
+    "brand": "Heretic Parfum",
+    "url": "https://hereticparfum.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Hermetica",
+    "url": "https://hermetica.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Hiram Green",
+    "url": "https://hiramgreen.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Histoires de Parfums",
+    "url": "https://histoiresdeparfums.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Houbigant",
+    "url": "https://houbigant-parfum.com",
+    "type": "niche"
+  },
+  {
+    "brand": "House of Bo",
+    "url": "https://houseofbo.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Imaginary Authors",
+    "url": "https://imaginaryauthors.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Initio Parfums Privés",
+    "url": "https://initioparfums.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Jo Loves",
+    "url": "https://joloves.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Jorum Studio",
+    "url": "https://jorumstudio.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Jousset Parfums",
+    "url": "https://www.joussetparfums.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Juliette Has a Gun",
+    "url": "https://juliettehasagun.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Jusbox",
+    "url": "https://jusboxperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Kai",
+    "url": "https://kaifragrance.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Khadlaj",
+    "url": "https://khadlaj-perfumes.com",
+    "type": "middle-eastern",
+    "strength": ""
+  },
+  {
+    "brand": "Khalis",
+    "url": "https://khalisperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Kismet Olfactive",
+    "url": "https://kismetolfactive.com",
+    "type": "indie",
+    "strength": ""
   },
   {
     "brand": "Lake & Skye",
@@ -56,13 +495,443 @@
     "type": "niche"
   },
   {
+    "brand": "Lalique",
+    "url": "https://lalique.com",
+    "type": "designer"
+  },
+  {
+    "brand": "Le Jardin Retrouvé",
+    "url": "https://lejardinretrouve.com",
+    "type": "niche",
+    "cutDash": true
+  },
+  {
+    "brand": "Lootah",
+    "url": "https://lootahperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Lorga Parfums",
+    "url": "https://lorgaparfums.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Lubin",
+    "url": "https://lubinparis.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Lvnea",
+    "url": "https://lvnea.com",
+    "type": "indie",
+    "vendor": "^lvnea"
+  },
+  {
+    "brand": "Maher Olfactive",
+    "url": "https://maherolfactive.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Maison Asrar",
+    "url": "https://maisonasrar.com",
+    "type": "middle-eastern",
+    "strength": ""
+  },
+  {
+    "brand": "Maison Crivelli",
+    "url": "https://maisoncrivelli.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Maison d'Etto",
+    "url": "https://maisondetto.com",
+    "type": "indie"
+  },
+  {
     "brand": "Maison Louis Marie",
     "url": "https://maisonlouismarie.com",
     "type": "niche"
   },
   {
+    "brand": "Maison Matine",
+    "url": "https://maisonmatine.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Majda Bekkali",
+    "url": "https://majdabekkali.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Marc-Antoine Barrois",
+    "url": "https://marcantoinebarrois.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Marissa Zappas",
+    "url": "https://marissazappas.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Matière Première",
+    "url": "https://matiere-premiere.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Maya Njie",
+    "url": "https://mayanjie.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "MCMC Fragrances",
+    "url": "https://mcmcfragrances.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Meleg Perfumes",
+    "url": "https://melegperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Memo Paris",
+    "url": "https://memoparis.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Michael Malul",
+    "url": "https://michaelmalul.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Mihan Aromatics",
+    "url": "https://mihanaromatics.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Miller Harris",
+    "url": "https://millerharris.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Mizensir",
+    "url": "https://mizensir.com",
+    "type": "niche",
+    "strength": "",
+    "vendor": "^mizensir"
+  },
+  {
+    "brand": "Nasomatto",
+    "url": "https://nasomatto.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Nest New York",
+    "url": "https://nestnewyork.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Nette",
+    "url": "https://nettenyc.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Nicolaï",
+    "url": "https://pnicolai.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Nissaba",
+    "url": "https://nissaba.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Noteworthy",
+    "url": "https://noteworthyscents.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Noyz",
+    "url": "https://noyz.com",
+    "type": "indie",
+    "strength": ""
+  },
+  {
     "brand": "Oakcha",
     "url": "https://oakcha.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Olfactive Studio",
+    "url": "https://olfactivestudio.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Ormaie",
+    "url": "https://ormaie.paris",
+    "type": "niche"
+  },
+  {
+    "brand": "Ormonde Jayne",
+    "url": "https://ormondejayne.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Orto Parisi",
+    "url": "https://ortoparisi.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Parfums de Marly",
+    "url": "https://us.parfums-de-marly.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Paris Corner",
+    "url": "https://pariscornerperfumes.com",
+    "type": "middle-eastern",
+    "strength": ""
+  },
+  {
+    "brand": "Perfumer H",
+    "url": "https://perfumerh.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Pernoire",
+    "url": "https://pernoire.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Perris Monte Carlo",
+    "url": "https://perrismontecarlo.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Phlur",
+    "url": "https://www.phlur.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Pigmentarium",
+    "url": "https://pigmentarium.cz",
+    "type": "indie"
+  },
+  {
+    "brand": "Ranger Station",
+    "url": "https://rangerstation.co",
+    "type": "indie"
+  },
+  {
+    "brand": "Robert Piguet",
+    "url": "https://robertpiguetparfums.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Rogue Perfumery",
+    "url": "https://rogueperfumery.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Roja Dove",
+    "url": "https://rojaparfums.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Rook Perfumes",
+    "url": "https://rookperfumes.co.uk",
+    "type": "indie"
+  },
+  {
+    "brand": "Régime des Fleurs",
+    "url": "https://regimedesfleurs.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Sana Jardin",
+    "url": "https://sanajardin.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Santa Maria Novella",
+    "url": "https://us.smnovella.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Sarah Baker",
+    "url": "https://sarahbakerperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Sarah Horowitz",
+    "url": "https://sarahhorowitz.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Scents of Wood",
+    "url": "https://scentsofwood.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Snif",
+    "url": "https://snif.co",
+    "type": "indie",
+    "strength": ""
+  },
+  {
+    "brand": "Sol de Janeiro",
+    "url": "https://soldejaneiro.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Sora Dora",
+    "url": "https://soradora.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Stora Skuggan",
+    "url": "https://storaskuggan.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Stories Parfums",
+    "url": "https://storiesparfums.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Strangelove",
+    "url": "https://strangelovenyc.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Sucreabeille",
+    "url": "https://sucreabeille.com",
+    "type": "indie",
+    "vendor": "^sucreabeille"
+  },
+  {
+    "brand": "Swiss Arabian",
+    "url": "https://swissarabian.com",
+    "type": "middle-eastern",
+    "strength": ""
+  },
+  {
+    "brand": "Sylvaine Delacourte",
+    "url": "https://sylvaine-delacourte.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Tauer Perfumes",
+    "url": "https://tauerperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Thameen",
+    "url": "https://thameenlondon.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "The 7 Virtues",
+    "url": "https://the7virtues.com",
+    "type": "indie"
+  },
+  {
+    "brand": "The Harmonist",
+    "url": "https://theharmonist.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Thomas Kosmala",
+    "url": "https://thomaskosmala.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Tocca",
+    "url": "https://tocca.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Toskovat",
+    "url": "https://toskovat.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Téo Cabanel",
+    "url": "https://teo-cabanel.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Ulrich Lang",
+    "url": "https://ulrichlangnewyork.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Unifrom",
+    "url": "https://unifrom.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Universal Flowering",
+    "url": "https://universalflowering.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Veronique Gabai",
+    "url": "https://veroniquegabai.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Vilhelm Parfumerie",
+    "url": "https://vilhelmparfumerie.com",
+    "type": "niche",
+    "strength": ""
+  },
+  {
+    "brand": "Vyrao",
+    "url": "https://vyrao.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Wit & West",
+    "url": "https://witandwest.com",
+    "type": "indie"
+  },
+  {
+    "brand": "World of Chris Collins",
+    "url": "https://worldofchriscollins.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Xerjoff",
+    "url": "https://xerjoff.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Xinú",
+    "url": "https://xinu.mx",
+    "type": "indie"
+  },
+  {
+    "brand": "Yas",
+    "url": "https://yasperfumes.com",
+    "type": "indie"
+  },
+  {
+    "brand": "Zoologist",
+    "url": "https://www.zoologistperfumes.com",
+    "type": "niche",
+    "strength": "Extrait"
+  },
+  {
+    "brand": "État Libre d'Orange",
+    "url": "https://etatlibredorange.com",
     "type": "niche"
   }
 ]

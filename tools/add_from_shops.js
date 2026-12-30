@@ -12,10 +12,11 @@
 
    To cover another brand, add its own shop to tools/shops.json. If the shop does not say
    how strong its perfumes are, give it a "strength" there, such as "EDP",
-   or "" to leave it blank. "skip" lists names that look like a perfume but are not, such as a mixed box. */
+   or "" to leave it blank. "skip" lists names that look like a perfume but are not, such as a mixed box.
+   "cutDash": true drops everything after a dash, and "vendor" keeps one brand from a shop that sells several. */
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { ALL, DF, fill, fold, fromEntry, readNotes } from '../js/scents.js';
+import { ALL, DF, fill, fold, fromEntry, readNotes, types } from '../js/scents.js';
 import { readAll, readOpen, readTenml, readUnchecked, removeUnchecked, saveOpen } from './open-list.js';
 
 const SHOPS = new URL('./shops.json', import.meta.url);
@@ -23,7 +24,7 @@ const AGENT = 'fragrance-app (+https://github.com/DylanPrzepiora/fragrance-app)'
 const PAUSE = 1500; // between requests to the same shop
 
 const NOT_PERFUME =
-  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|hand cre[aè]?me?|body cream|body whip|laundry|beard|rollerball|formula \d|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
+  /candle|diffuser|\bset\b|sampl|discovery|bundle|\bduo\b|\btrio\b|\bkit\b|gift|\bmist\b|lotion|soap|wash|shampoo|conditioner|deodorant|\b(body|bath|shower|hand|hands|hair|face|facial|deo|mug|pillow|linen|home|room|car|spf|oil|kids|layering|duet|tester|miniature|trial|pocket|quickdraw|paintbrush|recharge|mylk|ornament|votive|atmosphere|interior|ambiance|experience|jewel\w*)\b|shav(e|ing)|laundry|beard|moistur|sunscreen|exfoliat|air fr|rollerball|formula \d|pack size|\bpack of|\d ?pk\b|\d pack|format voyage|\bto go\b|on the go|take it or leave it|sniff|scented|body oil|balm|butter|scrub|incense|detergent|refill|travel|\bmini\b|vial|card|t-shirt|tote|\bhat\b|room spray|car fragrance|subscription|engrav|wax|bougie|coffret|pochon|huile|blotter|purse spray|scent ?stick|\bsolid\b|perfume oil|roll-?on|hand-?\s?painted|\btts\b/i;
 const STRENGTHS = [
   [/extrait/i, 'Extrait'],
   [/eau de parfum|\bedp\b/i, 'EDP'],
@@ -35,6 +36,17 @@ const STRENGTHS = [
 /* Words about the bottle, not the scent. "Bottle" or "spray" alone can be part of a name, such as "Sea Spray". */
 export const PACKAGING =
   /\b(deluxe|full[- ]?size|large|small|big|standard|regular|classic|refillable|glass|new|original) (bottle|flacon|spray|atomi[sz]er)s?\b|\b(deluxe|full|large|regular|standard)[- ]?size\b|(?<=\b(parfum|toilette|cologne|perfume|ed[ptc]) )(natural )?spray\b/gi;
+
+/* Names some shops save in the wrong encoding: "FougÃ¨re" is "Fougère" */
+const mend = (s) => {
+  if (!/Ã./.test(s)) return s;
+  const fixed = Buffer.from(s, 'latin1').toString('utf8');
+  return fixed.includes('\uFFFD') ? s : fixed;
+};
+const EDITION =
+  /[\s\-–—,:(]*\b(limited|special|collector'?s?|commemorative) edition( swarovski)?\)?|\bbejeweled\b|\bhandblown\b|\*[^*]*\*/gi;
+const FOR_WHOM =
+  /(\s*[-–—]\s*|\s+)((delightful \w+ - )?(perfume|fragrance|cologne)s? )?for (men|women)( ?(&|and) (men|women))?\s*$|\s[-–—]\s*unisex\s*$/i;
 
 const plain = (html) =>
   html
@@ -58,8 +70,16 @@ const sameAs = (brand, name) =>
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
 
-function cleanName(title, brand) {
-  const simple = title
+function cleanName(title, brand, cutDash) {
+  let t = mend(title)
+    .replace(/<[^>]*>|[®™©]/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(EDITION, ' ');
+  // "Aura for Men" keeps its name, "Sillage - Perfume for Men" loses the ending
+  if (/[-–—]|\b(perfume|fragrance|cologne)s? for /i.test(t)) t = t.replace(FOR_WHOM, ' ');
+  if (cutDash) t = t.replace(/\s+[-–—].*$/, '');
+  const simple = t
+    .replace(/^\s*concentrated p\w+ |\s*\+ oil\b|\s[-–—]\s*vaporisateur( rechargeable)?/gi, ' ')
     .replace(/\(.*?\)|\[.*?\]/g, ' ')
     .replace(/\s+[-–—]\s+[^-–—]*\b(fragrance|cologne|perfume)\s*$/i, ' ') // "Dead Dinosaur - Gasoline Fragrance"
     .replace(/\s+(\||with )\s*.*$/i, ' ') // "Mango Hour | Viral Vanilla", "002 with neroli and jasmine"
@@ -70,7 +90,8 @@ function cleanName(title, brand) {
     .replace(new RegExp(`^\\s*${brand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( perfumes?)?\\b`, 'i'), ' ')
     .replace(/(?<!\bthe\s)\bperfume\s*$/i, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/^[\s\-–—|:,]+|[\s\-–—|:,]+$/g, '');
+    .replace(/^[\s\-–—|:,]+|[\s\-–—|:,/]+$|(?<!\w)'$|(?<=\s)'$/g, '')
+    .replace(/^[“"](.*)[”"]$/, '$1');
   // Titles in capitals become normal words
   return simple === simple.toUpperCase() && /[A-Z]{4}/.test(simple)
     ? simple.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase())
@@ -84,12 +105,86 @@ const VAGUE = new Set(
   ),
 );
 
+/* One spelling per note, without perfumers' shorthand for how it was extracted */
+const SAME = new Map(
+  Object.entries({
+    tonka: 'tonka bean',
+    'ylang ylang': 'ylang-ylang',
+    olibanum: 'frankincense',
+    agarwood: 'oud',
+    'agar wood': 'oud',
+    oudh: 'oud',
+    vanille: 'vanilla',
+    jasmin: 'jasmine',
+    blackcurrant: 'black currant',
+    mandarine: 'mandarin',
+    'mandarin orange': 'mandarin',
+    bergamote: 'bergamot',
+    dates: 'date',
+    'lily-of-the-valley': 'lily of the valley',
+    lavander: 'lavender',
+    'sandal wood': 'sandalwood',
+    aldehyde: 'aldehydes',
+    'cashmere woods': 'cashmere wood',
+    'oak moss': 'oakmoss',
+    whisky: 'whiskey',
+    'cistus-labdanum': 'labdanum',
+    'cedar wood': 'cedarwood',
+  }),
+);
+export function tidyNote(note) {
+  let n = note
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})]+$/gu, '')
+    .replace(/^(key )?(notes?|accords?)\s*(of|:)\s*/, '')
+    .replace(/^(it )?(opens?|opening|begins?|starts?) (with|on) /, '')
+    .replace(/^(a|an|the|of|with|and|hints? of|touch of|namely) /, '')
+    .replace(/\s*\([^)]*\)?/g, '')
+    .replace(/( (essential oil|absolute|oil|essence|extract|concrete|resinoid|orpur|lmr|he|co₂|co2|accord|note))+$/, '')
+    .trim();
+  n = SAME.get(n) || n;
+  return /:|\b(famil|profile|main accord|creating|drawing|inspired|free|vegan|lasting|perfect|this|that|your|our|is|are|to)\b/.test(n) ||
+    n.split(' ').length > 4
+    ? ''
+    : n;
+}
+
+/* Notes from a page, but only from a real list: Top, Middle and Base, or a line of notes with commas, or one per line.
+   Words picked out of the story text are left alone, because a page about a forest does not always smell of one. */
+export function listedNotes(text, known) {
+  const out = readNotes(text, known);
+  const has = (n) => known.has(n) || types(n).length > 0;
+  if (out.top.length || out.base.length) return out;
+  const lines = text.split(/\n/).map((l) => l.trim());
+  const found = [];
+  let run = [];
+  const flush = () => {
+    if (run.length >= 3) found.push(...run);
+    run = [];
+  };
+  for (const line of lines) {
+    if (!line) continue;
+    const at = line.match(/\b(?:notes?|accords?)\b(?: (?:of|are|include|includes))?\s*[:\-–—]?\s*/i),
+      list = (at ? line.slice(at.index + at[0].length) : line).split(/\.\s/)[0];
+    const bits = list
+      .split(/[,;/|&•·+]|\band\b/i)
+      .map((b) => tidyNote(b.toLowerCase().trim()))
+      .filter(Boolean);
+    if (bits.length >= 3 && bits.filter((b) => b.split(' ').length <= 3 && has(b)).length >= bits.length * 0.75) {
+      flush();
+      found.push(...bits.filter(has));
+    } else if (bits.length === 1 && line.split(' ').length <= 3 && known.has(bits[0])) run.push(bits[0]);
+    else flush();
+  }
+  flush();
+  return { top: [], mid: [...new Set(found)], base: [] };
+}
+
 /* Drop vague words, and anything after the start of an ingredient list */
 export function tidy(row) {
   const out = [...row];
   for (const i of [9, 10, 11]) {
     const end = row[i].findIndex((n) => /^aqua\b/.test(n));
-    out[i] = (end < 0 ? row[i] : row[i].slice(0, end)).filter((n) => !VAGUE.has(n));
+    out[i] = [...new Set((end < 0 ? row[i] : row[i].slice(0, end)).map(tidyNote))].filter((n) => n && !VAGUE.has(n));
   }
   return out;
 }
@@ -181,23 +276,26 @@ export function isMixedBox(product, products) {
 /* One shop product to one row, or a reason it was skipped */
 export function toRow(product, shop, known) {
   const title = product.title || '';
-  if (NOT_PERFUME.test(`${title} ${product.product_type || ''}`)) return { skip: 'not a perfume' };
-  const name = cleanName(title, shop.brand);
+  if (NOT_PERFUME.test(`${title} ${product.product_type || ''}`) || /ambiance|candle|diffuser/.test(product.handle || ''))
+    return { skip: 'not a perfume' };
+  if (shop.vendor && !new RegExp(shop.vendor, 'i').test(product.vendor || '')) return { skip: 'another brand' };
+  const name = cleanName(title, shop.brand, shop.cutDash);
   if (shop.skip?.includes(name)) return { skip: 'on the skip list' };
-  if (!name || name.length > 60) return { skip: 'no clear name' };
+  if (!name || name.length > 60 || /\b(collection|collections|set|bundle)$/i.test(name)) return { skip: 'no clear name' };
   const text = plain(product.body_html || '');
   const strength =
     STRENGTHS.find(([r]) => r.test(`${title} ${product.product_type || ''}`)) ||
     STRENGTHS.find(([r]) => r.test(text)) ||
     (typeof shop.strength === 'string' ? [null, shop.strength] : null);
-  const { top, mid, base } = readNotes(text, known);
+  const { top, mid, base } = listedNotes(text, known);
+  const whom = /\b(pour homme|for men|for him)\b/i.test(title) ? 'm' : /\b(pour femme|for women|for her)\b/i.test(title) ? 'w' : 'u';
   const row = tidy([
     slug(`${shop.brand} ${name}`),
     name,
     shop.brand,
     0,
     strength?.[1] || '',
-    'u',
+    /\b(women|femme)\b.*\bmen\b|\bmen\b.*\bwomen\b/i.test(title) ? 'u' : whom,
     shop.type || 'niche',
     0,
     [],
@@ -263,9 +361,10 @@ async function catalogue(shop) {
 
 /* A row from a shop to an entry in the open list */
 export function toEntry(row) {
-  const [id, name, brand, , strength, , type, , , top, middle, base] = row;
+  const [id, name, brand, , strength, whom, type, , , top, middle, base] = row;
   const e = { id, name, brand };
   if (strength) e.strength = strength;
+  if (whom !== 'u') e.for = whom === 'm' ? 'men' : 'women';
   e.type = type;
   if (top.length || base.length) {
     if (top.length) e.top = top;
