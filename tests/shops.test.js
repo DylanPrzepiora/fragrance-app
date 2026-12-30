@@ -28,9 +28,12 @@ test('a perfume with labelled notes becomes a row', () => {
   ]);
 });
 
-test('a sentence about the scent is not enough on its own', () => {
+test('in a sentence, only a run of notes with commas counts', () => {
   const story = '<p>It opens on spearmint, lime and lavender, then turns to warm vanilla.</p>';
-  assert.equal(toRow(product('Barbershop', story, 'Eau de Parfum'), shop, DF).skip, 'fewer than 3 notes found');
+  const { row } = toRow(product('Barbershop', story, 'Eau de Parfum'), shop, DF);
+  assert.deepEqual(row[10], ['spearmint', 'lime', 'lavender']);
+  const walk = '<p>Walk past the old barbershop, where lavender and lime hang in the air and vanilla waits by the door.</p>';
+  assert.equal(toRow(product('Barbershop', walk, 'Eau de Parfum'), shop, DF).skip, 'fewer than 3 notes found');
 });
 
 test('candles, sets, samples and vague listings are skipped', () => {

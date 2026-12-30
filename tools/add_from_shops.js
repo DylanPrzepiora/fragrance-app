@@ -100,7 +100,7 @@ function cleanName(title, brand, cutDash) {
 
 /* Words that describe a scent rather than name something you can smell in it */
 const VAGUE = new Set(
-  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,oriental,animalic,powder,florals,sweet notes,floral notes,woody notes,fresh notes,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,date'.split(
+  'fresh,skin,warm skin,woody,floral,sweet,creamy,spicy,fruity,powdery,aromatic,earthy,smoky,green,solar,musky,nutty,resinous,resin,tropical,gourmand,aquatic,chypre,marine,balsamic,leathery,herbal,mineral,milky,oriental,animalic,powder,florals,sweet notes,floral notes,woody notes,fresh notes,flower,flowers,fruit,fruits,spice,wood,blossom,blossoms,water,notes,note,accord,linalool,limonene,coumarin,yes,no'.split(
     ',',
   ),
 );
@@ -138,6 +138,7 @@ export function tidyNote(note) {
     .replace(/^(key )?(notes?|accords?)\s*(of|:)\s*/, '')
     .replace(/^(it )?(opens?|opening|begins?|starts?) (with|on) /, '')
     .replace(/^(a|an|the|of|with|and|hints? of|touch of|namely) /, '')
+    .replace(/^((fresh|creamy|juicy|crisp|sparkling|warm|soft|velvety|rich|luscious|delicate|vibrant|zesty|sensual|elegant|luminous|radiant|bright|deep|lush),? )+(?=\p{L})/u, '')
     .replace(/\s*\([^)]*\)?/g, '')
     .replace(/( (essential oil|absolute|oil|essence|extract|concrete|resinoid|orpur|lmr|he|co₂|co2|accord|note))+$/, '')
     .trim();

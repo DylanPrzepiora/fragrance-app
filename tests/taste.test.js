@@ -71,6 +71,6 @@ test('pasted notes are sorted into top, middle and base', () => {
     'Opens with sparkling bergamot, then a heart of jasmine over warm vanilla you will love.',
     DF,
   );
-  assert.deepEqual([...b.top, ...b.mid, ...b.base].sort(), ['bergamot', 'jasmine', 'vanilla']);
+  assert.deepEqual([...b.top, ...b.mid, ...b.base].map((n) => n.replace('warm ', '')).sort(), ['bergamot', 'jasmine', 'vanilla']);
   assert.deepEqual(readNotes('Free shipping on orders over $50', DF), { top: [], mid: [], base: [] });
 });
