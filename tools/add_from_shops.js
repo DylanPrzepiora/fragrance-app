@@ -283,7 +283,11 @@ async function readShops(shops, atOnce = 8) {
   const worker = async () => {
     while (next < shops.length) {
       const i = next++;
-      out[i] = await catalogue(shops[i]).catch((e) => new Error(e.cause?.code || e.message));
+      for (const url of shops[i].urls || [shops[i].url]) {
+        shops[i].url = url;
+        out[i] = await catalogue(shops[i]).catch((e) => new Error(e.cause?.code || e.message));
+        if (!(out[i] instanceof Error) || /robots/.test(out[i].message)) break;
+      }
     }
   };
   await Promise.all(Array.from({ length: atOnce }, worker));
@@ -358,8 +362,9 @@ async function main() {
       );
     }
     console.log(`\n${shop.brand}: ${lines.length} to add`);
+    console.log(`  @ ${shop.url} products ${products.length} brands ${[...new Set(products.map((p) => p.vendor))].slice(0, 5).join('; ')}`);
     for (const [reason, n] of Object.entries(why)) console.log(`  skipped ${n}: ${reason}`);
-    if (unsure.length) console.log(`  strength not stated: ${unsure.slice(0, 12).join(', ')}`);
+    if (unsure.length) console.log(`  strength not stated: ${unsure.slice(0, 40).join(', ')}`);
     if (mixed.length) console.log(`  left out, seems to be a mixed box: ${mixed.join(', ')}`);
     if (copies.length) console.log(`  left out, probably already in the list: ${copies.join(', ')}`);
     if (lines.length) console.log(lines.join('\n'));
