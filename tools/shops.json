@@ -4,19 +4,61 @@
     "url": "https://www.betterworldfragrancehouse.co",
     "type": "celebrity"
   },
-  { "brand": "D.S. & Durga", "url": "https://www.dsanddurga.com", "type": "niche" },
-  { "brand": "Phlur", "url": "https://phlur.com", "type": "niche" },
-  { "brand": "Snif", "url": "https://snif.co", "type": "niche" },
-  { "brand": "Zoologist", "url": "https://www.zoologistperfumes.com", "type": "niche" },
-  { "brand": "Akro", "url": "https://akrofragrances.com", "type": "niche" },
-  { "brand": "Bon Parfumeur", "url": "https://bonparfumeur.com", "type": "niche" },
-  { "brand": "Bortnikoff", "url": "https://bortnikoff.com", "type": "niche" },
-  { "brand": "Duke Cannon", "url": "https://dukecannon.com", "type": "designer" },
-  { "brand": "Floral Street", "url": "https://www.floralstreet.com", "type": "niche" },
-  { "brand": "Fulton & Roark", "url": "https://fultonandroark.com", "type": "niche" },
-  { "brand": "Lake & Skye", "url": "https://lakeandskye.com", "type": "niche" },
-  { "brand": "Maison Crivelli", "url": "https://maisoncrivelli.com", "type": "niche" },
-  { "brand": "Maison Louis Marie", "url": "https://maisonlouismarie.com", "type": "niche" },
-  { "brand": "Matiere Premiere", "url": "https://matiere-premiere.com", "type": "niche" },
-  { "brand": "Oakcha", "url": "https://oakcha.com", "type": "niche" }
+  {
+    "brand": "D.S. & Durga",
+    "url": "https://www.dsanddurga.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Snif",
+    "url": "https://snif.co",
+    "type": "niche"
+  },
+  {
+    "brand": "Zoologist",
+    "url": "https://www.zoologistperfumes.com",
+    "type": "niche",
+    "strength": "Extrait"
+  },
+  {
+    "brand": "Akro",
+    "url": "https://akrofragrances.com",
+    "type": "niche",
+    "strength": "EDP"
+  },
+  {
+    "brand": "Bon Parfumeur",
+    "url": "https://bonparfumeur.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Duke Cannon",
+    "url": "https://dukecannon.com",
+    "type": "designer"
+  },
+  {
+    "brand": "Floral Street",
+    "url": "https://www.floralstreet.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Fulton & Roark",
+    "url": "https://fultonandroark.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Lake & Skye",
+    "url": "https://lakeandskye.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Maison Louis Marie",
+    "url": "https://maisonlouismarie.com",
+    "type": "niche"
+  },
+  {
+    "brand": "Oakcha",
+    "url": "https://oakcha.com",
+    "type": "niche"
+  }
 ]
