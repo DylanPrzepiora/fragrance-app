@@ -13,7 +13,7 @@ _Screenshots use sample ratings._
 ## What it does
 
 - **Matches your taste.** Rate three or more fragrances from "Hated it" to "Loved it" and it scores the rest, with the reasons.
-- **Shows full notes** for about 6,000 fragrances, split into top, middle and base where the source lists them that way.
+- **Shows full notes** for about 6,400 fragrances, split into top, middle and base where the source lists them that way.
 - **Keeps your shelf,** with what you own apart from what you have only smelled.
 - **Times how long a scent lasts** on your own skin.
 - **Takes missing fragrances.** Paste the notes from any shop page and it sorts them into top, middle and base.
@@ -73,7 +73,7 @@ It runs every Monday and puts anything new on a branch to review. To run it now,
 
 ## Credits
 
-- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. Entries 10ML lacks, including 23 from Louis Vuitton, were added from brands, shops and reviews.
+- Data: [10ML Fragrance Index](https://10ml.com/perfume-api), copied December 2026. About 400 entries 10ML lacks were added from brands, shops and reviews.
 - The six bottle designs are original 3D renders. They don't show the real bottles.
 - Fragrance and brand names belong to their owners. This project isn't connected to any of them.
 

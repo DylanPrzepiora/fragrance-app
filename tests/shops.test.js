@@ -98,4 +98,5 @@ test('names are cleaned up', () => {
   assert.equal(name('Mango Hour | Viral Vanilla'), 'Mango Hour');
   assert.equal(name('Praise the Perfume'), 'Praise the Perfume');
   assert.equal(name('Test House Glow 10ML'), 'Glow');
+  assert.equal(name('Test House Tiger Deluxe Bottle'), 'Tiger');
 });

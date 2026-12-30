@@ -1,5 +1,5 @@
 /* Screens, saving and events */
-import { A, CODES, DF, LEGACY, ALL, parse, types, fill, fold, prep, readNotes } from './scents.js';
+import { A, CODES, DF, ALL, parse, types, fill, fold, prep, readNotes } from './scents.js';
 import { TAGS, vec, learn } from './taste.js';
 import { loadAll, save } from './store.js';
 let BASE = [],
@@ -321,7 +321,7 @@ ${
         : null;
     return `<h1>My taste</h1>${r.length < 3 ? `<p class="note">Rate ${3 - r.length} more to see what you tend to like.</p>` : `<h2>You tend to like</h2><div>${bars(up)}</div><h2>You tend to avoid</h2><div>${bars(dn)}</div><h2>How good are the matches?</h2><p>${err == null ? 'Rate at least 5 fragrances to check.' : `When it hides one of your ${r.length} ratings and guesses it, it's off by about ${Math.round(err)} points out of 100. ${err < 15 ? 'That is useful.' : 'That is still rough, and more ratings should help.'}`}</p>`}
 <h2>Move or back up your ratings</h2><p class="s">Ratings are saved only on this device. Copy them to keep a backup or move to another one.</p><div class="wrap"><button class="btn" data-act="copy">Copy my ratings</button><button class="btn" data-act="paste">Paste ratings</button></div>
-<h2>About the list</h2><p class="s">${BASE.length.toLocaleString()} fragrances. ${CREDIT}, copied December 2026, plus a few added from brands and shops. A match is about your taste, not quality, so sample before you buy.</p>`;
+<h2>About the list</h2><p class="s">${BASE.length.toLocaleString()} fragrances. ${CREDIT}, copied December 2026, plus some added from brands, shops and reviews. A match is about your taste, not quality, so sample before you buy.</p>`;
   },
 };
 const CREDIT =
@@ -559,7 +559,7 @@ ${
 }
 ${pyramid(f)}
 <h3>How long it lasts</h3><p>${ls != null ? `About ${dur(ls * 36e5)} on your skin. ` : ''}${f.lon ? `10ML's editors give it ${f.lon} out of 5 for how long it lasts and ${f.pro} out of 5 for how far it carries.` : ls != null ? '' : "Everyone's skin is different, so time it on yours."}</p><button class="btn" style="width:100%" data-act="test" ${on ? 'disabled' : ''}>${on ? 'Test running' : 'Time it on my skin'}</button>
-<p class="s">${f.custom && !f.src ? 'Added by you' : f.rough ? 'Approximate entry' : /^(better-world|chanel|nautica|tom-ford-eau-de-soleil-blanc$)/.test(f.id) ? 'Notes from the brand, a shop or a review' : CREDIT}</p>${f.custom ? `<button class="btn" data-act="del">${sure2 === f.id ? 'Tap again to delete' : 'Delete this fragrance'}</button>` : ''}${r ? '<button class="btn" data-act="unrate">Remove from my shelf</button>' : ''}</div>${saveBar(r)}`;
+<p class="s">${f.custom && !f.src ? 'Added by you' : f.rough ? 'Approximate entry' : f.from === 'shop' ? 'Notes from the brand, a shop or a review' : CREDIT}</p>${f.custom ? `<button class="btn" data-act="del">${sure2 === f.id ? 'Tap again to delete' : 'Delete this fragrance'}</button>` : ''}${r ? '<button class="btn" data-act="unrate">Remove from my shelf</button>' : ''}</div>${saveBar(r)}`;
   }
   d.innerHTML = h;
   d.dataset.id = open;
@@ -799,7 +799,7 @@ async function data() {
     return fill(x);
   });
   for (const f of a) for (const x of new Set(ALL(f))) DF.set(x, (DF.get(x) || 0) + 1);
-  BASE = [...a, ...LEGACY.map(prep)];
+  BASE = a;
   IDX = new Map(BASE.map((f) => [f.id, f]));
 }
 async function load() {

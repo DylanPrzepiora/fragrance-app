@@ -1,6 +1,6 @@
 // Lets the app open offline. It checks for a newer version whenever you are online.
 // Change the name whenever a file is added, renamed or removed.
-const NAME = 'fragrances-v4';
+const NAME = 'fragrances-v5';
 const FILES = [
   './',
   'index.html',

@@ -26,29 +26,7 @@ const A = {
     k: ['Smoky', '#77706f'],
   },
   CODES = Object.keys(A);
-/* Brands the main list lacks: house|name|scent types with a strength of 1 to 4. Approximate, no note list. */
-const RAW = `Chanel|No. 5|d4w4m2v1`;
-const slug = (s) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 const parse = (s) => Object.fromEntries([...s.matchAll(/([a-z])(\d)/g)].map((m) => [m[1], +m[2]]));
-const LEGACY = RAW.split('\n').map((l) => {
-  const [house, name, n] = l.split('|');
-  return {
-    id: slug(house + ' ' + name),
-    house,
-    name,
-    n: parse(n),
-    rough: 1,
-    icon: 1,
-    type: 'designer',
-    gender: '',
-  };
-});
 /* How many fragrances use each note, filled in when the list loads */
 const DF = new Map();
 /* Which scent types a note or accord belongs to. Each rule that matches counts. */
@@ -120,7 +98,7 @@ function blend(f) {
   return Object.fromEntries(e.length ? e : [['o', 0.01]]);
 }
 const fill = (a) => {
-  const [id, name, house, year, conc, g, type, icon, acc, top, mid, base, lon, pro] = a;
+  const [id, name, house, year, conc, g, type, icon, acc, top, mid, base, lon, pro, , from] = a;
   return prep({
     id,
     name,
@@ -136,6 +114,7 @@ const fill = (a) => {
     base,
     lon,
     pro,
+    from,
   });
 };
 const fold = (t) =>
@@ -204,4 +183,4 @@ function readNotes(pasted, known) {
   return out;
 }
 
-export { readNotes, A, CODES, DF, LEGACY, ALL, parse, types, fill, fold, prep };
+export { readNotes, A, CODES, DF, ALL, parse, types, fill, fold, prep };

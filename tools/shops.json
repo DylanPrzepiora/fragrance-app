@@ -39,7 +39,10 @@
   {
     "brand": "Floral Street",
     "url": "https://www.floralstreet.com",
-    "type": "niche"
+    "type": "niche",
+    "skip": [
+      "Pick Of The Bunch"
+    ]
   },
   {
     "brand": "Fulton & Roark",
